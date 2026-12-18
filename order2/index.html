@@ -197,7 +197,7 @@ h1{font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:800;letter-spacing:-.02em;ma
 .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:12px}
 .slot{position:relative;min-width:0;display:flex}
 .key{
-  position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
   width:100%;min-width:0;min-height:112px;padding:14px 14px 12px;text-align:left;cursor:pointer;
   border:0;border-radius:14px;
   background:var(--food);color:var(--food-ink);
@@ -208,6 +208,22 @@ h1{font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:800;letter-spacing:-.02em;ma
 .key.drink{background:var(--drink);color:var(--drink-ink);box-shadow:0 5px 0 var(--drink-edge)}
 .key:active{transform:translateY(4px);box-shadow:0 1px 0 var(--food-edge)}
 .key.drink:active{box-shadow:0 1px 0 var(--drink-edge)}
+.key.ret{background:var(--paper);color:var(--paper-ink);box-shadow:0 5px 0 var(--paper-rule)}
+.key.ret:active{box-shadow:0 1px 0 var(--paper-rule)}
+/* emoji and name at the top, price at the bottom; the deposit pill sits right of the price */
+.key .ktop{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%}
+.key .foot{margin-top:auto;padding-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.key .dep{
+  padding:3px 7px;border-radius:999px;white-space:nowrap;
+  font-size:.72rem;font-weight:700;line-height:1.1;
+  background:color-mix(in srgb, currentColor 13%, transparent);
+}
+/* fitDeps() picks the pill's form: long if it fits beside the price, else short, else (fixed-height phone keys) none */
+.key.dep-short .dep-w{display:none}
+.key.dep-off .dep{display:none}
+@media (max-width:520px){ .key .dep{padding:3px 6px;font-size:.68rem} }
+.group[hidden]{display:none !important}
+.editing .group-ret{display:none !important}
 .key .emoji{font-size:1.7rem;line-height:1}
 .key .name{font-size:1.15rem;font-weight:800;line-height:1.15;margin-top:8px;overflow-wrap:break-word;hyphens:manual}
 @media (max-width:520px){
@@ -242,6 +258,7 @@ h1{font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:800;letter-spacing:-.02em;ma
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
 .p-menu.tight .key .price{font-size:.8rem}
+.p-menu.tight .key .dep{display:none}
 
 /* ---------- editor ---------- */
 .editor{
@@ -354,6 +371,9 @@ input[type=text],input[type=number],select{
 .itable th.num,.itable td.num{text-align:right;font-family:var(--mono);white-space:nowrap}
 .itable td{padding:8px 8px 8px 0;border-top:1px solid color-mix(in srgb, var(--muted) 35%, transparent);vertical-align:middle}
 .itable td.iname{font-weight:600;min-width:7em}
+.deptable{margin-top:10px}
+.itable .dnames{display:block;font-weight:400;font-size:.8rem;color:var(--muted)}
+.itable td.dopen{font-weight:700}
 .ibar{height:8px;border-radius:999px;background:var(--food);margin-top:5px}
 .ibar.d{background:var(--drink)}
 .hours{display:flex;align-items:flex-end;gap:4px;height:110px;padding-top:4px}
@@ -579,12 +599,17 @@ input[type=text],input[type=number],select{
       <h2 data-t="drinks">Drinks</h2>
       <div class="keys" id="drinkKeys"></div>
     </div>
+    <div class="group group-ret" id="retGroup" hidden>
+      <h2 data-t="retHead">Deposit returns</h2>
+      <div class="keys" id="retKeys"></div>
+    </div>
 
     <form class="editor" id="editor" autocomplete="off">
       <h2 id="editorTitle">Add a button</h2>
       <div class="row">
         <label><span data-t="name">Name</span><input type="text" id="fName" maxlength="40" data-t-ph="namePh"></label>
         <label><span data-t="price">Price</span><input type="text" id="fPrice" inputmode="decimal" data-t-ph="pricePh"></label>
+        <label><span data-t="deposit">Deposit</span><input type="text" id="fDeposit" inputmode="decimal" data-t-ph="depositPh"></label>
         <label><span data-t="icon">Icon</span><input type="text" id="fEmoji" maxlength="4" placeholder="🌭"></label>
         <label><span data-t="type">Type</span>
           <select id="fType">
@@ -599,6 +624,7 @@ input[type=text],input[type=number],select{
         <button type="button" class="ghost" id="fCancel" data-t="cancelEdit" hidden>Cancel edit</button>
       </div>
       <p class="hint" data-t="hint">Tap a button above to edit it, or × to remove it.</p>
+      <p class="hint" data-t="depHint"></p>
       <div class="actions">
         <button type="button" class="ghost" id="restore" data-t="restore">Restore default menu</button>
       </div>
@@ -804,7 +830,16 @@ input[type=text],input[type=number],select{
       confirmDel:n=>`Remove “${n}” from the menu?`,
       confirmRestore:"Replace your menu with the default five buttons? The current order will be cleared.",
       ariaKey:(n,p,c)=>`${n}, ${p}${c?`, ordered ${c}`:""}`,
-      ariaDel:n=>`Remove ${n}`, ariaMinus:n=>`Remove one ${n}`, ariaPlus:n=>`Add one ${n}`
+      ariaDel:n=>`Remove ${n}`, ariaMinus:n=>`Remove one ${n}`, ariaPlus:n=>`Add one ${n}`,
+      deposit:"Deposit", depositPh:"optional", depShort:"deposit",
+      depHint:"Deposit is added to the price and paid back when the customer returns the cup or bottle.",
+      errDeposit:"Enter a deposit like 2.00, or leave it empty.",
+      retHead:"Deposit returns", retKey:"Deposit back",
+      eachDep:(p,d)=>`${p} each + ${d} deposit`, depNet:d=>`incl. deposit ${d}`,
+      payOut:"Pay out", toastPayout:t=>`Paid out ${t} deposit. Saved to history.`, histPayout:t=>`Paid out ${t}`,
+      colDep:"Deposit", colTaken:"Taken", colBack:"Back", colOpen:"Open", colOpenAmt:"Open value",
+      depHead:"Deposit", depIssued:n=>`Deposit taken (${n}×)`, depReturned:n=>`Deposit paid back (${n}×)`, depOpen:"Deposit still out",
+      ariaRet:(p,c)=>`Deposit return, ${p}${c?`, ${c} returned`:""}`
     },
     de: {
       appName:"Strichliste", editMenu:"Bearbeiten", done:"Fertig", editingMenu:"Menü bearbeiten", menu:"Menü",
@@ -867,7 +902,16 @@ input[type=text],input[type=number],select{
       confirmDel:n=>`„${n}“ aus dem Menü entfernen?`,
       confirmRestore:"Menü durch die fünf Standard-Buttons ersetzen? Die aktuelle Bestellung wird geleert.",
       ariaKey:(n,p,c)=>`${n}, ${p}${c?`, ${c}-mal bestellt`:""}`,
-      ariaDel:n=>`${n} entfernen`, ariaMinus:n=>`Ein ${n} weniger`, ariaPlus:n=>`Ein ${n} mehr`
+      ariaDel:n=>`${n} entfernen`, ariaMinus:n=>`Ein ${n} weniger`, ariaPlus:n=>`Ein ${n} mehr`,
+      deposit:"Pfand", depositPh:"optional", depShort:"Pfand",
+      depHint:"Pfand wird zum Preis addiert und ausgezahlt, wenn Kunden Tasse oder Flasche zurückbringen.",
+      errDeposit:"Gib einen Pfandbetrag wie 2,00 ein oder lass das Feld leer.",
+      retHead:"Pfandrückgabe", retKey:"Pfand zurück",
+      eachDep:(p,d)=>`je ${p} + ${d} Pfand`, depNet:d=>`inkl. Pfand ${d}`,
+      payOut:"Auszahlen", toastPayout:t=>`${t} Pfand ausgezahlt. Im Verlauf gespeichert.`, histPayout:t=>`${t} ausgezahlt`,
+      colDep:"Pfand", colTaken:"Raus", colBack:"Zurück", colOpen:"Offen", colOpenAmt:"Offener Betrag",
+      depHead:"Pfand", depIssued:n=>`Pfand eingenommen (${n}×)`, depReturned:n=>`Pfand zurückgezahlt (${n}×)`, depOpen:"Pfand noch offen",
+      ariaRet:(p,c)=>`Pfandrückgabe, ${p}${c?`, ${c} zurückgegeben`:""}`
     }
   };
 
@@ -879,6 +923,13 @@ input[type=text],input[type=number],select{
     {id:"beer",   names:{en:"Beer",        de:"Bier"},        price:420,  type:"drink", emoji:"🍺"}
   ];
   const DEFAULT_NAMES = Object.fromEntries(DEFAULT_MENU.map(d => [d.id, d.names]));
+  // deposit returns live in the order as "ret:<cents>" keys and in the history as lines of type "deposit"
+  const RET = "ret:";
+  const DEPOSIT_NAMES = {en:"Deposit return", de:"Pfand zurück"};
+  const isRet = id => String(id).startsWith(RET);
+  const isDep = l => l.type === "deposit";
+  const lineTotal = l => l.qty * (l.price + (l.deposit || 0));
+  const salesOf = h => h.lines.reduce((a,l) => a + (isDep(l) ? 0 : l.qty * l.price), 0);
 
   function load(key, fallback){
     try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
@@ -923,7 +974,32 @@ input[type=text],input[type=number],select{
     return lang === "de" ? n.replace(".", ",") : n;
   }
   function money(cents){
-    return lang === "de" ? `${decimal(cents)}\u00a0${currency}`.trim() : currency + decimal(cents);
+    const a = Math.abs(cents);
+    const s = lang === "de" ? `${decimal(a)}\u00a0${currency}`.trim() : currency + decimal(a);
+    return cents < 0 ? "\u2212" + s : s;
+  }
+  function depositAmounts(){
+    return [...new Set(menu.map(m => m.deposit || 0).filter(d => d > 0))].sort((a,b) => a - b);
+  }
+  // the open order as lines (items first, deposit returns last), the same shape the history stores
+  function orderLines(){
+    const items = [], rets = [];
+    for(const id of Object.keys(order)){
+      const q = order[id];
+      if(!(q > 0)) continue;
+      if(isRet(id)){
+        const d = Number(id.slice(RET.length));
+        if(d > 0) rets.push({id, qty:q, price:-d, type:"deposit", names:{...DEPOSIT_NAMES}});
+        continue;
+      }
+      const m = menu.find(x => x.id === id);
+      if(!m) continue;
+      const l = {id, qty:q, price:m.price, type:m.type};
+      if(m.deposit > 0) l.deposit = m.deposit;
+      if(m.name) l.name = m.name; else l.names = {...m.names};
+      items.push(l);
+    }
+    return items.concat(rets.sort((a,b) => b.price - a.price));
   }
   function esc(s){
     return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -950,6 +1026,19 @@ input[type=text],input[type=number],select{
 
   /* ---------- keys ---------- */
   function renderKeys(bumpId){
+    const amounts = depositAmounts();
+    $("retGroup").hidden = !amounts.length;
+    $("retKeys").innerHTML = amounts.map(d => {
+      const id = RET + d, c = order[id] || 0;
+      return `<div class="slot">
+          <button class="key ret" data-id="${id}" aria-label="${esc(T("ariaRet")(money(-d), c))}">
+            <span class="emoji" aria-hidden="true">↩️</span>
+            <span class="name">${esc(T("retKey"))}</span>
+            <span class="foot"><span class="price">${money(-d)}</span></span>
+            ${c ? `<span class="count${bumpId===id?" bump":""}" aria-hidden="true">${c}</span>` : ""}
+          </button>
+        </div>`;
+    }).join("");
     for(const type of ["food","drink"]){
       const box = $(type === "food" ? "foodKeys" : "drinkKeys");
       const items = menu.filter(m => m.type === type);
@@ -960,11 +1049,18 @@ input[type=text],input[type=number],select{
       box.innerHTML = items.map(m => {
         const c = order[m.id] || 0;
         const n = nm(m);
+        const dep = m.deposit > 0 ? m.deposit : 0;
+        const p = dep ? `${money(m.price)} + ${money(dep)} ${T("depShort")}` : money(m.price);
         return `<div class="slot">
-          <button class="key ${type}" data-id="${m.id}" aria-label="${esc(T("ariaKey")(n, money(m.price), c))}">
-            <span class="emoji" aria-hidden="true">${esc(m.emoji || (type==="food"?"🍽️":"🥤"))}</span>
+          <button class="key ${type}" data-id="${m.id}" aria-label="${esc(T("ariaKey")(n, p, c))}">
+            <span class="ktop">
+              <span class="emoji" aria-hidden="true">${esc(m.emoji || (type==="food"?"🍽️":"🥤"))}</span>
+            </span>
             <span class="name">${esc(n)}</span>
-            <span class="price">${money(m.price)}</span>
+            <span class="foot">
+              <span class="price">${money(m.price)}</span>
+              ${dep ? `<span class="dep" aria-hidden="true" title="${esc(`+ ${money(dep)} ${T("depShort")}`)}">+ ${money(dep)}<span class="dep-w"> ${esc(T("depShort"))}</span></span>` : ""}
+            </span>
             ${c ? `<span class="count${bumpId===m.id?" bump":""}" aria-hidden="true">${c}</span>` : ""}
           </button>
           <button class="del" data-del="${m.id}" aria-label="${esc(T("ariaDel")(n))}">×</button>
@@ -975,22 +1071,23 @@ input[type=text],input[type=number],select{
 
   /* ---------- receipt ---------- */
   function renderOrder(){
-    const ids = Object.keys(order).filter(id => order[id] > 0 && menu.some(m => m.id === id));
-    let total = 0, count = 0;
+    const ol = orderLines();
+    let total = 0, count = 0, depNet = 0;
     const lines = $("lines");
-    if(!ids.length){
+    if(!ol.length){
       lines.innerHTML = `<li class="nothing">${T("nothing")}</li>`;
     }else{
-      lines.innerHTML = ids.map(id => {
-        const m = menu.find(x => x.id === id);
-        const q = order[id];
-        const n = nm(m);
-        total += q * m.price; count += q;
+      lines.innerHTML = ol.map(l => {
+        const id = l.id, q = l.qty;
+        const n = lineName(l);
+        total += lineTotal(l); count += q;
+        depNet += isDep(l) ? q * l.price : q * (l.deposit || 0);
+        const each = l.deposit ? T("eachDep")(money(l.price), money(l.deposit)) : T("each")(money(l.price));
         return `<li class="line">
           <span class="qty">${q}×</span>
           <span class="lname">${esc(n)}</span>
-          <span class="lsum">${money(q*m.price)}</span>
-          <span class="each">${esc(T("each")(money(m.price)))}</span>
+          <span class="lsum">${money(lineTotal(l))}</span>
+          <span class="each">${esc(each)}</span>
           <span class="steppers">
             <button class="step" data-minus="${id}" aria-label="${esc(T("ariaMinus")(n))}">−</button>
             <button class="step" data-plus="${id}" aria-label="${esc(T("ariaPlus")(n))}">+</button>
@@ -1000,12 +1097,13 @@ input[type=text],input[type=number],select{
     }
     const label = T("items")(count);
     $("total").textContent = money(total);
-    $("itemsum").textContent = label;
+    $("itemsum").textContent = depNet ? `${label} · ${T("depNet")((depNet > 0 ? "+" : "") + money(depNet))}` : label;
     $("barTotal").textContent = money(total);
     $("barCount").textContent = label;
     $("tabBadge").hidden = count === 0;
     $("tabBadge").textContent = count;
     $("reset").disabled = $("reset2").disabled = $("paid").disabled = $("paid2").disabled = count === 0;
+    $("paid").textContent = $("paid2").textContent = count && total < 0 ? T("payOut") : count && total === 0 ? T("confirmShort") : T("pay");
     $("stamp").textContent = new Date().toLocaleString(lang === "de" ? "de-DE" : undefined, {dateStyle:"medium", timeStyle:"short"});
   }
 
@@ -1016,7 +1114,7 @@ input[type=text],input[type=number],select{
     const loc = lang === "de" ? "de-DE" : undefined;
     const now = new Date();
     const today = history.filter(h => sameDay(new Date(h.t), now));
-    const todayTotal = today.reduce((a,h) => a + h.total, 0);
+    const todayTotal = today.reduce((a,h) => a + salesOf(h), 0);
     $("hsum").textContent = history.length ? (today.length ? T("todaySum")(money(todayTotal), today.length) : T("noneToday")) : "";
     $("clearHistory").hidden = !history.length;
     const list = [...history].reverse();
@@ -1036,7 +1134,8 @@ input[type=text],input[type=number],select{
               <button class="hdel" data-hdel="${h.t}" aria-label="${esc(T("ariaDelEntry"))}">×</button>
             </div>
             <div class="hitems">${esc(items)}</div>
-            ${h.change > 0 ? `<div class="hgiven">${esc(T("histGiven")(money(h.given), money(h.change)))}</div>` : ""}
+            ${h.total < 0 ? `<div class="hgiven">${esc(T("histPayout")(money(-h.total)))}</div>`
+              : h.change > 0 ? `<div class="hgiven">${esc(T("histGiven")(money(h.given), money(h.change)))}</div>` : ""}
           </li>`;
         }).join("");
     const more = $("hmore");
@@ -1064,11 +1163,25 @@ input[type=text],input[type=number],select{
     const items = new Map();
     const byType = {food:0, drink:0, other:0};
     const hours = new Array(24).fill(0);
-    let sales = 0, qty = 0;
+    let sales = 0, qty = 0, orders = 0;
+    const dep = {out:0, outN:0, back:0, backN:0, by:new Map()};
+    // per deposit amount, so e.g. 2 € cups and 4 € glasses can be told apart
+    const depOf = amt => {
+      let d = dep.by.get(amt);
+      if(!d){ d = {amt, outN:0, backN:0, names:new Set()}; dep.by.set(amt, d); }
+      return d;
+    };
     for(const h of entries){
-      sales += h.total;
-      hours[new Date(h.t).getHours()] += h.total;
+      const s = salesOf(h);
+      sales += s;
+      hours[new Date(h.t).getHours()] += s;
+      if(h.lines.some(l => !isDep(l))) orders++;
       for(const l of h.lines){
+        if(isDep(l)){ dep.back += l.qty * -l.price; dep.backN += l.qty; depOf(-l.price).backN += l.qty; continue; }
+        if(l.deposit){
+          dep.out += l.qty * l.deposit; dep.outN += l.qty;
+          const d = depOf(l.deposit); d.outN += l.qty; d.names.add(lineName(l));
+        }
         const type = lineType(l);
         const key = l.id || lineName(l);
         const it = items.get(key) || {id:key, line:l, type, qty:0, revenue:0};
@@ -1080,7 +1193,8 @@ input[type=text],input[type=number],select{
       }
     }
     const list = [...items.values()].sort((a,b) => b.revenue - a.revenue || b.qty - a.qty);
-    return {orders: entries.length, sales, qty, avg: entries.length ? Math.round(sales/entries.length) : 0, list, byType, hours};
+    dep.list = [...dep.by.values()].sort((a,b) => a.amt - b.amt);
+    return {orders, sales, qty, avg: orders ? Math.round(sales/orders) : 0, list, byType, hours, dep};
   }
   function renderStats(){
     document.querySelectorAll("#periods button").forEach(b => b.setAttribute("aria-pressed", b.dataset.period === period));
@@ -1101,6 +1215,25 @@ input[type=text],input[type=number],select{
       hoursHtml += `<div class="hcol" title="${h}:00 – ${money(v)}"><i style="height:${Math.max(2, v/maxHour*100)}%"></i><small>${h}</small></div>`;
     }
     const other = st.byType.other || 0;
+    const depHtml = st.dep.outN || st.dep.backN ? `
+      <h3>${esc(T("depHead"))}</h3>
+      <div class="kpis">
+        <div class="kpi"><b>${money(st.dep.out)}</b><span>${esc(T("depIssued")(st.dep.outN))}</span></div>
+        <div class="kpi"><b>${money(st.dep.back)}</b><span>${esc(T("depReturned")(st.dep.backN))}</span></div>
+        <div class="kpi"><b>${money(st.dep.out - st.dep.back)}</b><span>${esc(T("depOpen"))}</span></div>
+      </div>
+      <div class="tablewrap deptable"><table class="itable">
+        <thead><tr><th>${esc(T("colDep"))}</th><th class="num">${esc(T("colTaken"))}</th><th class="num">${esc(T("colBack"))}</th><th class="num">${esc(T("colOpen"))}</th><th class="num">${esc(T("colOpenAmt"))}</th></tr></thead>
+        <tbody>${st.dep.list.map(d => {
+          const open = d.outN - d.backN;
+          return `<tr>
+          <td class="iname">${money(d.amt)}${d.names.size ? `<small class="dnames">${esc([...d.names].join(", "))}</small>` : ""}</td>
+          <td class="num">${d.outN}×</td>
+          <td class="num">${d.backN}×</td>
+          <td class="num${open ? " dopen" : ""}">${open}×</td>
+          <td class="num${open ? " dopen" : ""}">${money(open * d.amt)}</td>
+        </tr>`;}).join("")}</tbody>
+      </table></div>` : "";
     $("statsBody").innerHTML = `
       <div class="kpis">
         <div class="kpi"><b>${money(st.sales)}</b><span>${esc(T("kSales"))}</span></div>
@@ -1126,8 +1259,9 @@ input[type=text],input[type=number],select{
           <td class="num">${money(i.revenue)}</td>
         </tr>`).join("")}</tbody>
       </table></div>
-      <h3>${esc(T("byHour"))}</h3>
-      <div class="hours">${hoursHtml}</div>`;
+      ${hoursHtml ? `<h3>${esc(T("byHour"))}</h3>
+      <div class="hours">${hoursHtml}</div>` : ""}
+      ${depHtml}`;
   }
   document.querySelectorAll("#periods button").forEach(b => b.addEventListener("click", () => {
     period = b.dataset.period;
@@ -1143,7 +1277,7 @@ input[type=text],input[type=number],select{
     const now = new Date();
     const data = {
       app: "Order Tally",
-      format: 2,
+      format: 3,
       exportedAt: now.toISOString(),
       language: lang,
       currency,
@@ -1152,6 +1286,7 @@ input[type=text],input[type=number],select{
         if(m.names) o.names = {...m.names};
         o.name = nm(m);
         o.price = dec(m.price); o.type = m.type; o.emoji = m.emoji || "";
+        if(m.deposit > 0) o.deposit = dec(m.deposit);
         return o;
       }),
       summary: {
@@ -1160,15 +1295,23 @@ input[type=text],input[type=number],select{
         totalSales: dec(st.sales),
         averageOrder: dec(st.avg),
         salesByType: {food: dec(st.byType.food), drink: dec(st.byType.drink), other: dec(st.byType.other || 0)},
-        salesByHour: Object.fromEntries(st.hours.map((v,h) => [String(h).padStart(2,"0") + ":00", dec(v)]).filter(([,v]) => v > 0))
+        salesByHour: Object.fromEntries(st.hours.map((v,h) => [String(h).padStart(2,"0") + ":00", dec(v)]).filter(([,v]) => v > 0)),
+        deposits: {taken: dec(st.dep.out), takenCount: st.dep.outN, paidBack: dec(st.dep.back), paidBackCount: st.dep.backN, outstanding: dec(st.dep.out - st.dep.back),
+          byAmount: st.dep.list.map(d => ({deposit: dec(d.amt), items: [...d.names], takenCount: d.outN, paidBackCount: d.backN, outstandingCount: d.outN - d.backN, outstanding: dec((d.outN - d.backN) * d.amt)}))}
       },
       items: st.list.map(i => ({id: i.id, name: lineName(i.line), type: i.type, quantity: i.qty, revenue: dec(i.revenue)})),
       orders: entries.map(h => ({
         paidAt: new Date(h.t).toISOString(),
         total: dec(h.total),
+        sales: dec(salesOf(h)),
         given: dec(h.given != null ? h.given : h.total),
         change: dec(h.change || 0),
-        lines: h.lines.map(l => ({id: l.id, name: lineName(l), type: lineType(l), quantity: l.qty, unitPrice: dec(l.price), subtotal: dec(l.qty * l.price)}))
+        lines: h.lines.map(l => {
+          const o = {id: l.id, name: lineName(l), type: lineType(l), quantity: l.qty, unitPrice: dec(l.price)};
+          if(l.deposit) o.unitDeposit = dec(l.deposit);
+          o.subtotal = dec(lineTotal(l));
+          return o;
+        })
       }))
     };
     const d = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0") + "-" + String(now.getDate()).padStart(2,"0");
@@ -1234,16 +1377,20 @@ input[type=text],input[type=number],select{
       for(const l of o.lines){
         const qty = Math.round(Number(l.quantity));
         const price = cents(l.unitPrice);
-        if(!(qty > 0) || !isFinite(price) || price < 0) continue;
+        const ret = l && l.type === "deposit";
+        if(!(qty > 0) || !isFinite(price) || (ret ? price >= 0 : price < 0)) continue;
+        if(ret){ lines.push({id: RET + (-price), qty, price, type:"deposit", names:{...DEPOSIT_NAMES}}); continue; }
         const line = {id: String(l.id || l.name || "item"), qty, price, type: l.type === "drink" ? "drink" : l.type === "food" ? "food" : "other"};
+        const dep = cents(l.unitDeposit);
+        if(isFinite(dep) && dep > 0) line.deposit = dep;
         // default items get their translations back; everything else keeps its exported name
         const dn = DEFAULT_NAMES[line.id];
         if(dn) line.names = {...dn}; else line.name = String(l.name || line.id);
         lines.push(line);
       }
       if(!lines.length) continue;
-      const total = lines.reduce((a,l) => a + l.qty*l.price, 0);
-      const given = isFinite(cents(o.given)) && cents(o.given) >= total ? cents(o.given) : total;
+      const total = lines.reduce((a,l) => a + lineTotal(l), 0);
+      const given = isFinite(cents(o.given)) && cents(o.given) >= total ? cents(o.given) : Math.max(0, total);
       out.push({t, lines, total, given, change: given - total});
     }
     return out;
@@ -1261,12 +1408,14 @@ input[type=text],input[type=number],select{
       while(ids.has(id)) id += "x";
       ids.add(id);
       const m = {id, price, type, emoji: String(it.emoji || "").slice(0, 4)};
+      const dep = cents(it.deposit);
+      if(isFinite(dep) && dep > 0) m.deposit = dep;
       if(names && names.en) m.names = names; else m.name = name;
       out.push(m);
     }
     return out.length ? out : null;
   }
-  const menuKey = list => JSON.stringify(list.map(m => [m.id, nm(m), m.price, m.type, m.emoji || ""]));
+  const menuKey = list => JSON.stringify(list.map(m => [m.id, nm(m), m.price, m.type, m.emoji || "", m.deposit || 0]));
 
   let pendingImport = null;
   function openImport(fileName, newMenu, entries){
@@ -1300,7 +1449,7 @@ input[type=text],input[type=number],select{
   function updateImportNote(){
     const p = pendingImport;
     const replacing = p && p.newMenu && $("impMenu").checked;
-    const lost = replacing && Object.keys(order).some(id => order[id] > 0 && !p.newMenu.some(m => m.id === id));
+    const lost = replacing && Object.keys(order).some(id => order[id] > 0 && !isRet(id) && !p.newMenu.some(m => m.id === id));
     $("impNote").textContent = lost ? T("impOpenOrder") : "";
     $("impGo").disabled = !(($("impMenu").checked && !$("impMenu").disabled) || ($("impOrders").checked && !$("impOrders").disabled));
   }
@@ -1322,7 +1471,7 @@ input[type=text],input[type=number],select{
       menu = p.newMenu.map(m => ({...m, names: m.names ? {...m.names} : undefined}));
       menu.forEach(m => { if(!m.names) delete m.names; });
       const ids = new Set(menu.map(m => m.id));
-      if(Object.keys(order).some(id => !ids.has(id))) order = {};
+      if(Object.keys(order).some(id => !isRet(id) && !ids.has(id))) order = {};
       save(KEY_MENU, menu); save(KEY_ORDER, order);
       if(editing) clearForm();
       msgs.push(T("importedMenu"));
@@ -1426,16 +1575,10 @@ input[type=text],input[type=number],select{
   $("reset2").addEventListener("click", handleReset);
   let toastTimer = null, lastPaid = null;
   function finalizePayment(given){
-    const ids = Object.keys(order).filter(id => order[id] > 0 && menu.some(m => m.id === id));
-    if(!ids.length) return;
-    const lines = ids.map(id => {
-      const m = menu.find(x => x.id === id);
-      const l = {id, qty:order[id], price:m.price, type:m.type};
-      if(m.name) l.name = m.name; else l.names = {...m.names};
-      return l;
-    });
-    const total = lines.reduce((a,l) => a + l.qty*l.price, 0);
-    if(!(given >= total)) given = total;
+    const lines = orderLines();
+    if(!lines.length) return;
+    const total = lines.reduce((a,l) => a + lineTotal(l), 0);
+    if(!(given >= total)) given = Math.max(0, total);
     let t = Date.now();
     if(history.length && history[history.length-1].t >= t) t = history[history.length-1].t + 1;
     const entry = {t, lines, total, given, change: given - total};
@@ -1446,7 +1589,8 @@ input[type=text],input[type=number],select{
     save(KEY_HIST, history); save(KEY_ORDER, order);
     disarm();
     render();
-    $("toastMsg").textContent = entry.change > 0 ? T("toastPaidChange")(money(total), money(entry.change)) : T("toastPaid")(money(total));
+    $("toastMsg").textContent = total < 0 ? T("toastPayout")(money(-total))
+      : entry.change > 0 ? T("toastPaidChange")(money(total), money(entry.change)) : T("toastPaid")(money(total));
     $("undo").textContent = T("undo");
     $("toast").hidden = false;
     clearTimeout(toastTimer);
@@ -1461,9 +1605,7 @@ input[type=text],input[type=number],select{
   let exact = false;
   let lastFocus = null;
 
-  const orderTotal = () => Object.keys(order)
-    .filter(id => order[id] > 0)
-    .reduce((a,id) => { const m = menu.find(x => x.id === id); return a + (m ? m.price*order[id] : 0); }, 0);
+  const orderTotal = () => orderLines().reduce((a,l) => a + lineTotal(l), 0);
   const givenSum = () => exact ? orderTotal() : Object.entries(given).reduce((a,[v,c]) => a + Number(v)*c, 0);
   function denomLabel(v){
     if(v < 100) return T("cents")(v);
@@ -1516,8 +1658,14 @@ input[type=text],input[type=number],select{
     }
     $("payClear").disabled = !exact && g === 0;
   }
+  function startPay(){
+    if(!orderLines().length) return;
+    // deposit returns that outweigh the purchase: nothing to collect, pay the difference out right away
+    if(orderTotal() <= 0){ finalizePayment(0); return; }
+    openPay();
+  }
   function openPay(){
-    if(!orderTotal()) return;
+    if(orderTotal() <= 0) return;
     given = {}; exact = false;
     disarm();
     buildMoneyButtons();
@@ -1533,8 +1681,8 @@ input[type=text],input[type=number],select{
     document.body.style.overflow = "";
     if(lastFocus && lastFocus.focus) lastFocus.focus({preventScroll:true});
   }
-  $("paid").addEventListener("click", openPay);
-  $("paid2").addEventListener("click", openPay);
+  $("paid").addEventListener("click", startPay);
+  $("paid2").addEventListener("click", startPay);
   $("payClose").addEventListener("click", closePay);
   $("payModal").addEventListener("click", e => {
     if(e.target === $("payModal")) { closePay(); return; }
@@ -1620,6 +1768,7 @@ input[type=text],input[type=number],select{
     editId = id;
     $("fName").value = nm(m);
     $("fPrice").value = decimal(m.price);
+    $("fDeposit").value = m.deposit > 0 ? decimal(m.deposit) : "";
     $("fEmoji").value = m.emoji || "";
     $("fType").value = m.type;
     $("fCancel").hidden = false;
@@ -1637,12 +1786,17 @@ input[type=text],input[type=number],select{
     const price = Math.round(parseFloat(raw) * 100);
     if(!name){ $("fErr").textContent = T("errName"); return; }
     if(!raw || !isFinite(price) || price < 0){ $("fErr").textContent = T("errPrice"); return; }
+    const rawD = $("fDeposit").value.trim().replace(",", ".");
+    const deposit = rawD ? Math.round(parseFloat(rawD) * 100) : 0;
+    if(rawD && (!isFinite(deposit) || deposit < 0)){ $("fErr").textContent = T("errDeposit"); return; }
     const item = { price, type: $("fType").value, emoji: $("fEmoji").value.trim() };
+    if(deposit > 0) item.deposit = deposit;
     if(editId){
       const i = menu.findIndex(x => x.id === editId);
       if(i > -1){
         const old = menu[i];
         const next = {...old, ...item};
+        if(!item.deposit) delete next.deposit;
         // keep a default item translatable unless its name was actually changed
         if(!(old.names && name === nm(old))){ next.name = name; delete next.names; }
         menu[i] = next;
@@ -1768,18 +1922,21 @@ input[type=text],input[type=number],select{
     if(!mqPhone.matches || editing){
       pm.style.removeProperty("--keyH"); pm.style.removeProperty("--cols");
       pm.classList.remove("tight"); pm.style.overflowY = "";
+      fitDeps();
       return;
     }
     const nF = menu.filter(m => m.type === "food").length;
     const nD = menu.filter(m => m.type === "drink").length;
+    const nR = depositAmounts().length;
+    const groups = nR ? 3 : 2;
     const cs = getComputedStyle(pm);
     const heads = [...pm.querySelectorAll(".group h2")].reduce((a,h) => a + h.offsetHeight + 8, 0);
-    const avail = pm.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - heads - 14 - 6;
+    const avail = pm.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - heads - 14 * (groups - 1) - 6;
     const GAP = 10, MAX = 150, MIN = 64;
     let pick = null;
     for(const cols of [3, 4]){
-      const rows = Math.max(1, Math.ceil(nF/cols)) + Math.max(1, Math.ceil(nD/cols));
-      const h = (avail - GAP * (rows - 2)) / rows;
+      const rows = Math.max(1, Math.ceil(nF/cols)) + Math.max(1, Math.ceil(nD/cols)) + Math.ceil(nR/cols);
+      const h = (avail - GAP * (rows - groups)) / rows;
       if(h >= 84 || cols === 4){ pick = {cols, h}; break; }
     }
     const h = Math.max(MIN, Math.min(MAX, Math.floor(pick.h)));
@@ -1788,6 +1945,21 @@ input[type=text],input[type=number],select{
     pm.classList.toggle("tight", h < 92);
     // if even 4 columns at minimum size can't fit, allow scrolling as a last resort
     pm.style.overflowY = pick.h < MIN ? "auto" : "";
+    fitDeps();
+  }
+  // The deposit pill sits beside the price. On phones the keys have a fixed height, so a pill that
+  // would wrap onto its own line falls out of the key: drop to the short form, then hide it.
+  // On computers the key grows, so the short form may wrap below the price there.
+  function fitDeps(){
+    const fixed = mqPhone.matches && !editing;
+    document.querySelectorAll(".key").forEach(k => {
+      k.classList.remove("dep-short", "dep-off");
+      const d = k.querySelector(".foot .dep"), pr = k.querySelector(".foot .price");
+      if(!d || !pr || !d.offsetParent) return;
+      const wraps = () => d.offsetTop > pr.offsetTop + 2;
+      if(wraps()) k.classList.add("dep-short");
+      if(fixed && wraps()) k.classList.add("dep-off");
+    });
   }
   window.addEventListener("resize", () => { fitKeys(); goTab(tab, true); });
   mqPhone.addEventListener && mqPhone.addEventListener("change", () => { fitKeys(); goTab(tab, true); });
