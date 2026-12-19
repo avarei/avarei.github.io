@@ -26,6 +26,10 @@
   --drink:#7fb3d8;
   --drink-ink:#0d2233;
   --drink-edge:#5687ab;
+  --dep:#8fc79c;
+  --dep-ink:#0f2a17;
+  --dep-edge:#5f9a6c;
+  --dep-out:#8a1f18; /* a return's amount, on --dep */
   --paper:#fffdf6;
   --paper-ink:#1d1d1a;
   --paper-rule:#c9c4b4;
@@ -44,6 +48,7 @@
     --bg:#121a15; --ink:#e4ebe5; --muted:#93a398; --bar:#1b3325; --bar-ink:#e4ebe5;
     --food:#d9a933; --food-ink:#221a03; --food-edge:#9c7a1d;
     --drink:#5f97bf; --drink-ink:#061522; --drink-edge:#3d6a8b;
+    --dep:#6aa679; --dep-ink:#08190d; --dep-edge:#44785a; --dep-out:#5e100b;
     --paper:#efeadb; --paper-ink:#1d1d1a; --paper-rule:#b2ac99;
     --field:#1b241e; --danger:#f2766b; --focus:#7db4ff;
   }
@@ -53,32 +58,79 @@
   --bg:#121a15; --ink:#e4ebe5; --muted:#93a398; --bar:#1b3325; --bar-ink:#e4ebe5;
   --food:#d9a933; --food-ink:#221a03; --food-edge:#9c7a1d;
   --drink:#5f97bf; --drink-ink:#061522; --drink-edge:#3d6a8b;
+    --dep:#6aa679; --dep-ink:#08190d; --dep-edge:#44785a; --dep-out:#5e100b;
   --paper:#efeadb; --paper-ink:#1d1d1a; --paper-rule:#b2ac99;
   --field:#1b241e; --danger:#f2766b; --focus:#7db4ff;
 }
 :root[data-theme="xmas"]{
-  color-scheme:light;
-  --bg:#f4eee3; --ink:#1f2a22; --muted:#6c655a; --bar:#8f1d22; --bar-ink:#fbf3e6;
-  --food:#c7343c; --food-ink:#fff6ee; --food-edge:#8f1d22;
-  --drink:#2f7a4b; --drink-ink:#f1fbf3; --drink-edge:#1d5434;
-  --paper:#fffaf0; --paper-ink:#1d1d1a; --paper-rule:#d8c9a8;
-  --field:#ffffff; --danger:#a8201a; --focus:#1c6dd0;
+  /* Weihnachtsmarkt at dusk: dark sky, wooden huts, gingerbread, Glühwein, warm lights */
+  color-scheme:dark;
+  --bg:#1a1420; --ink:#f7ead6; --muted:#c3ab8f; --bar:#4b2e1c; --bar-ink:#fbeedd;
+  --food:#c4803f; --food-ink:#2a1405; --food-edge:#8a4f1f;
+  --drink:#8e2433; --drink-ink:#fde9e4; --drink-edge:#5e1420;
+  --dep:#2f5e3f; --dep-ink:#eef7ef; --dep-edge:#1b3a26; --dep-out:#ffc2b8; /* fir green */
+  --paper:#f4e7cd; --paper-ink:#2a1d12; --paper-rule:#c9b38c;
+  --field:#2a2026; --danger:#f2766b; --focus:#ffd27a;
 }
-:root[data-theme="xmas"] h1::after{content:" 🎄";font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
-:root[data-theme="xmas"] .bar .paid{background:#e8b84a;color:#2b2205}
+/* the title keeps its space (and stays readable for screen readers) but is not shown;
+   the lights hang in exactly that space, so the layout matches the other themes */
+:root[data-theme="xmas"] h1{color:transparent;user-select:none}
+:root[data-theme="xmas"] .bar{
+  /* planks of uneven height with a few butt joints, grain from SVG noise (no visible repeat), base wood */
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2400' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0025 0.32' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.04 0 0 0 0 0.01 3.2 0 0 0 -1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background:
+    linear-gradient(90deg, rgba(20,10,4,.6), rgba(20,10,4,.6)) 37% 0/1.5px 22px no-repeat,
+    linear-gradient(90deg, rgba(20,10,4,.6), rgba(20,10,4,.6)) 63% 24px/1.5px 25px no-repeat,
+    linear-gradient(90deg, rgba(20,10,4,.6), rgba(20,10,4,.6)) 14% 51px/1.5px 100% no-repeat,
+    linear-gradient(transparent 22px, rgba(20,10,4,.6) 22px 23.5px, rgba(255,214,160,.08) 23.5px 24.5px, transparent 24.5px 49px, rgba(20,10,4,.6) 49px 50.5px, rgba(255,214,160,.08) 50.5px 51.5px, transparent 51.5px),
+    linear-gradient(rgba(255,220,170,.05) 0 23px, rgba(0,0,0,.08) 23px 50px, rgba(255,220,170,.02) 50px),
+    var(--grain) 0 0/2400px 120px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2400' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.002 0.22' numOctaves='3' seed='21'/%3E%3CfeColorMatrix values='0 0 0 0 0.74 0 0 0 0 0.43 0 0 0 0 0.27 1.7 0 0 0 -0.82'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E") 0 0/2400px 120px,
+    linear-gradient(90deg, #6f4127, #633a22 30%, #74452b 55%, #5f3721 80%, #6b3f26);
+  box-shadow:inset 0 -2px 0 #2c1a0f;
+}
+/* a narrow rail along the top edge, like the counter of a market hut */
+:root[data-theme="xmas"] .bar::before{
+  content:"";position:absolute;left:0;right:0;top:-8px;height:9px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2400' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0025 0.32' numOctaves='4' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.04 0 0 0 0 0.01 3.2 0 0 0 -1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E") 0 -40px/2400px 120px, linear-gradient(#7a4e2c, #5a3820 60%, #3c2414);
+  box-shadow:0 2px 4px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,220,170,.25);
+}
+:root[data-theme="xmas"] .bar .paid{background:#f0b84a;color:#2b1a05}
 :root[data-theme="xmas"] .bar .reset{border-color:#ffd59a;color:#ffd59a}
 :root[data-theme="xmas"] .bar .reset.armed{background:#ffd59a;color:var(--bar)}
-/* falling snow behind everything; cards and keys cover it */
+/* warm market glow and light snow behind everything; cards and keys cover it */
 :root[data-theme="xmas"] body::before{
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background-image:
-    radial-gradient(circle at 20% 30%, #c9d6de 0 2px, transparent 3px),
-    radial-gradient(circle at 70% 80%, #c9d6de 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 45% 60%, #d6e0e6 0 2.5px, transparent 3.5px);
-  background-size:140px 140px, 90px 90px, 210px 210px;
-  animation:snow 24s linear infinite;
+  background:
+    radial-gradient(circle at 18% 28%, #e6eef4 0 1.5px, transparent 2.5px) 0 0/130px 130px,
+    radial-gradient(circle at 62% 74%, #e6eef4 0 1px, transparent 2px) 0 0/90px 90px,
+    radial-gradient(circle at 40% 55%, #ffffff 0 2px, transparent 3px) 0 0/220px 220px,
+    radial-gradient(ellipse 60% 40% at 15% 100%, rgba(255,170,70,.20), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 85% 100%, rgba(255,140,60,.16), transparent 70%),
+    radial-gradient(ellipse 70% 30% at 50% 0%, rgba(255,200,120,.10), transparent 70%);
+  opacity:.9;
+  animation:snow 30s linear infinite;
 }
-@keyframes snow{to{background-position:30px 140px, -20px 180px, 40px 210px}}
+@keyframes snow{to{background-position:130px 260px, -90px 180px, 0 220px, 0 0, 0 0, 0 0}}
+/* a string of fairy lights across the top; each bulb (added by script) twinkles on its own */
+.lights{display:none}
+:root[data-theme="xmas"] .lights{
+  display:block;position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);height:var(--lights-h,60px);
+  pointer-events:none;z-index:5;overflow:hidden;
+  --wire:radial-gradient(ellipse 36px 14px at 36px 0, transparent 12px, #3a2a22 12.5px 14px, transparent 14.5px);
+}
+/* the market star, centred over the strands */
+:root[data-theme="xmas"] .lights::after{
+  content:"⭐";position:absolute;left:50%;top:2px;transform:translateX(-50%);
+  font-size:34px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  filter:drop-shadow(0 0 8px rgba(255,210,110,.9)) drop-shadow(0 0 18px rgba(255,180,60,.5));
+}
+.lights i{
+  position:absolute;width:8px;height:9px;margin-left:-4px;border-radius:50% 50% 50% 50% / 45% 45% 55% 55%;
+  background:var(--c);box-shadow:0 0 6px 2px color-mix(in srgb, var(--c) 55%, transparent);
+  animation:twinkle var(--d) ease-in-out var(--dl) infinite alternate;
+}
+@keyframes twinkle{0%,35%{opacity:1}100%{opacity:.3}}
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 html,body{margin:0;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -256,7 +308,7 @@ h1{font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:800;letter-spacing:-.02em;ma
 .key:active{transform:translateY(4px);box-shadow:0 1px 0 var(--food-edge)}
 .key.drink:active{box-shadow:0 1px 0 var(--drink-edge)}
 /* deposit cards pair the charge key with its return key; both are laid out like product keys
-   and look the same (solid paper, same raised edge), so neither reads as disabled or secondary.
+   and look the same (solid deposit colour, same raised edge), so neither reads as disabled or secondary.
    The return's word stays plain ink; only its amount is dark red, money going back out. */
 .dep-keys{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .dcard{
@@ -266,9 +318,9 @@ h1{font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:800;letter-spacing:-.02em;ma
 }
 .dcard .key{height:100%}
 .dcard .name{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.key.deposit,.key.ret{background:var(--paper);color:var(--paper-ink);box-shadow:0 5px 0 var(--paper-rule)}
-.key.deposit:active,.key.ret:active{box-shadow:0 1px 0 var(--paper-rule)}
-.key.ret .price{color:var(--out)}
+.key.deposit,.key.ret{background:var(--dep);color:var(--dep-ink);box-shadow:0 5px 0 var(--dep-edge)}
+.key.deposit:active,.key.ret:active{box-shadow:0 1px 0 var(--dep-edge)}
+.key.ret .price{color:var(--dep-out)}
 .editing .dcard .slot:not(.slot-ret){grid-column:1 / -1}
 /* emoji and name at the top, price at the bottom */
 .key .ktop{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%}
@@ -620,12 +672,13 @@ input[type=text],input[type=number],select{
 .lang[aria-pressed="true"]{opacity:1;filter:none;border-color:var(--ink)}
 .srow .seg{margin:0}
 @media (prefers-reduced-motion: reduce){
-  :root[data-theme="xmas"] body::before{animation:none}
+  :root[data-theme="xmas"] body::before,.lights i{animation:none}
   .key,.count.bump{transition:none;animation:none}
 }
 </style>
 </head>
 <body>
+<div class="lights" id="lights" aria-hidden="true"></div>
 <div class="shell">
 <header>
   <h1 data-t="appName">Order Tally</h1>
@@ -1143,7 +1196,8 @@ input[type=text],input[type=number],select{
     if(theme === "auto") root.removeAttribute("data-theme"); else root.dataset.theme = theme;
     document.querySelectorAll("[data-theme-opt]").forEach(b => b.setAttribute("aria-pressed", b.dataset.themeOpt === theme));
     const dark = theme === "dark" || (theme === "auto" && mqDark.matches);
-    document.querySelector('meta[name="theme-color"]').content = theme === "xmas" ? "#8f1d22" : dark ? "#1b3325" : "#21412f";
+    buildLights();
+    document.querySelector('meta[name="theme-color"]').content = theme === "xmas" ? "#1a1420" : dark ? "#1b3325" : "#21412f";
   }
   document.querySelectorAll("[data-theme-opt]").forEach(b => b.addEventListener("click", () => {
     theme = b.dataset.themeOpt;
@@ -1151,6 +1205,26 @@ input[type=text],input[type=number],select{
     applyTheme();
   }));
   if(mqDark.addEventListener) mqDark.addEventListener("change", applyTheme);
+  // fairy lights for the Christmas market theme: one bulb every 36px, each with its own pace
+  function buildLights(){
+    const el = $("lights");
+    if(theme !== "xmas") return;
+    // the lights fill the header's space (title row) and no more: as many strands as fit
+    const h = document.querySelector("header").getBoundingClientRect().bottom - document.documentElement.getBoundingClientRect().top - (parseFloat(getComputedStyle(document.documentElement).paddingTop) || 0);
+    el.style.setProperty("--lights-h", Math.round(h) + "px");
+    const per = Math.ceil(window.innerWidth / 36) + 1, rows = Math.max(1, Math.floor(h / 22));
+    el.style.background = Array.from({length:rows}, (_, r) => `var(--wire) ${(r % 2) * 18}px ${r*22}px/72px 30px repeat-x`).join(",");
+    if(el.childElementCount === per * rows) return;
+    const cols = ["#ffe7a8", "#ff8a5c", "#fff3d0", "#ffb347"];
+    let html = "";
+    // three strands, 22px apart; the middle one is shifted half a swag
+    for(let r = 0; r < rows; r++) for(let i = 0; i < per; i++){
+      html += `<i style="left:${i*36 + 18 + (r % 2) * 18}px;top:${13 + r*22}px;--c:${cols[(i + r) % cols.length]};--d:${(1.2 + Math.random()*2.4).toFixed(2)}s;--dl:-${(Math.random()*4).toFixed(2)}s"></i>`;
+    }
+    el.innerHTML = html;
+  }
+  window.addEventListener("resize", buildLights);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(buildLights);
   applyTheme();
 
   /* ---------- keys ---------- */
