@@ -5,7 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Order Tally</title>
 <meta name="theme-color" content="#21412f">
-<script>try{var t=JSON.parse(localStorage.getItem("orderTally.theme.v1"));if(t==="light"||t==="dark"||t==="xmas")document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script>
+/* theme before first paint; a link can set it with ?theme=auto|light|dark|christmas (saved like the setting, then removed from the URL) */
+try{
+  var K="orderTally.theme.v1", q=new URLSearchParams(location.search).get("theme");
+  q={auto:"auto",light:"light",dark:"dark",xmas:"xmas",christmas:"xmas",weihnachten:"xmas",weihnachtsmarkt:"xmas"}[(q||"").toLowerCase()];
+  if(q) localStorage.setItem(K, JSON.stringify(q));
+  // take it out of the address again, so a bookmark or the installed app does not set it on every launch
+  var u=new URL(location.href);
+  if(u.searchParams.has("theme")){ u.searchParams.delete("theme"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); }
+  var t=q||JSON.parse(localStorage.getItem(K));
+  if(t==="light"||t==="dark"||t==="xmas") document.documentElement.dataset.theme=t;
+}catch(e){}
+</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
