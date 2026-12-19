@@ -31,6 +31,7 @@
   --field:#ffffff;
   --danger:#b3261e;
   --focus:#1c6dd0;
+  --out:#9a2a22; /* money going back; sits on --paper, which is light in both themes */
   --sans:"Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --mono:"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   box-sizing:border-box;
@@ -178,7 +179,7 @@ h1{font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:800;letter-spacing:-.02em;ma
     padding:10px 16px 20px;touch-action:pan-y;-webkit-overflow-scrolling:touch;
   }
   /* the menu never scrolls, except while editing it */
-  .p-menu{overflow:hidden;display:flex;flex-direction:column}
+  .p-menu{overflow:hidden;display:flex;flex-direction:column;padding-bottom:12px}
   #app.editing .p-menu{overflow-y:auto;display:block}
   .p-menu .group{display:flex;flex-direction:column;min-height:0;flex:none}
   .p-menu .group + .group{margin-top:14px}
@@ -186,20 +187,26 @@ h1{font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:800;letter-spacing:-.02em;ma
   .p-menu .keys{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));grid-auto-rows:var(--keyH,112px);gap:10px}
   .p-menu .key{min-height:0;height:100%}
   .p-menu .group h2{font-size:.92rem;margin-bottom:6px}
-  .p-menu .group + .group{margin-top:10px}
-  /* deposits are secondary: each sits next to its return in short rows of pairs,
-     emoji on the left, name over price */
-  #app:not(.editing) .p-menu .dep-keys{grid-template-columns:repeat(var(--dcols,2),minmax(0,1fr));grid-auto-rows:var(--depH,56px)}
-  #app:not(.editing) .p-menu .dep-keys .key{
-    display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;column-gap:7px;row-gap:1px;padding:5px 9px;
-  }
-  #app:not(.editing) .p-menu .dep-keys .ktop{grid-row:1 / 3;width:auto}
-  #app:not(.editing) .p-menu .dep-keys .emoji{position:static;font-size:1.15rem}
-  #app:not(.editing) .p-menu .dep-keys .name{
-    margin:0;padding:0;font-size:.84rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;
-  }
-  #app:not(.editing) .p-menu .dep-keys .foot{margin:0;padding:0}
-  #app:not(.editing) .p-menu .dep-keys .price{font-size:.78rem}
+  .p-menu .group + .group{margin-top:var(--secGap,10px)}
+  /* deposits are secondary: short cards, one or two per row; while editing they just wrap */
+  .p-menu .dep-keys{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));grid-auto-rows:auto}
+  #app:not(.editing) .p-menu .dep-keys{grid-template-columns:repeat(var(--dcols,1),minmax(0,1fr))}
+  /* fitKeys counts on this: padding 5+9 → 14px per card on top of --depH */
+  .p-menu .dcard{padding:5px 6px 9px;gap:6px;border-radius:14px}
+  #app:not(.editing) .p-menu .dcard .key{min-height:0}
+  /* full layout in deposit keys, a little slimmer than in product keys so it fits from 76px
+     (DEP_FULL in fitKeys) */
+  #app:not(.editing) .p-menu.dep-roomy .dcard .key{padding:8px 9px 7px}
+  #app:not(.editing) .p-menu.dep-roomy .dcard .key .emoji{font-size:1.25rem}
+  #app:not(.editing) .p-menu.dep-roomy .dcard .key .name{margin-top:4px}
+  #app:not(.editing) .p-menu.dep-roomy .dcard .key .foot{padding-top:2px}
+  /* deposit keys shorter than a full product key (no .dep-roomy) use the compact product
+     layout: name top left, emoji in the corner, amount below */
+  #app:not(.editing) .p-menu:not(.dep-roomy) .dcard .key{padding:7px 8px 8px}
+  #app:not(.editing) .p-menu:not(.dep-roomy) .dcard .key .emoji{position:absolute;top:6px;right:7px;font-size:1rem}
+  #app:not(.editing) .p-menu:not(.dep-roomy) .dcard .key .name{margin-top:0;padding-right:20px;font-size:.84rem}
+  #app:not(.editing) .p-menu:not(.dep-roomy) .dcard .key .foot{padding-top:2px}
+  #app:not(.editing) .p-menu:not(.dep-roomy) .dcard .key .price{font-size:.8rem}
   .p-order .pay-row{display:none}
   .more-toggle{display:none}
   .shell > .bar{position:relative;left:auto;right:auto;bottom:auto;flex:none}
@@ -223,9 +230,21 @@ h1{font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:800;letter-spacing:-.02em;ma
 .key.drink{background:var(--drink);color:var(--drink-ink);box-shadow:0 5px 0 var(--drink-edge)}
 .key:active{transform:translateY(4px);box-shadow:0 1px 0 var(--food-edge)}
 .key.drink:active{box-shadow:0 1px 0 var(--drink-edge)}
+/* deposit cards pair the charge key with its return key; both are laid out like product keys
+   and look the same (solid paper, same raised edge), so neither reads as disabled or secondary.
+   The return's word stays plain ink; only its amount is dark red, money going back out. */
+.dep-keys{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.dcard{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:var(--depH,auto);
+  gap:8px;padding:7px 8px 11px;border-radius:16px;min-width:0;
+  background:color-mix(in srgb, var(--ink) 7%, var(--bg));
+}
+.dcard .key{height:100%}
+.dcard .name{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .key.deposit,.key.ret{background:var(--paper);color:var(--paper-ink);box-shadow:0 5px 0 var(--paper-rule)}
 .key.deposit:active,.key.ret:active{box-shadow:0 1px 0 var(--paper-rule)}
-.key.ret{background:color-mix(in srgb, var(--paper) 55%, transparent)}
+.key.ret .price{color:var(--out)}
+.editing .dcard .slot:not(.slot-ret){grid-column:1 / -1}
 /* emoji and name at the top, price at the bottom */
 .key .ktop{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%}
 .key .foot{margin-top:auto;padding-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
@@ -249,6 +268,8 @@ h1{font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:800;letter-spacing:-.02em;ma
 }
 .count.bump{animation:bump .22s ease}
 @keyframes bump{50%{transform:scale(1.25)}}
+.count.gone{animation:gone .2s ease-in forwards;pointer-events:none}
+@keyframes gone{35%{transform:scale(1.15)}to{transform:scale(0);opacity:0}}
 .editing .key{outline:2px dashed currentColor;outline-offset:-6px}
 .editing .key .count{display:none}
 .del{
@@ -258,13 +279,13 @@ h1{font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:800;letter-spacing:-.02em;ma
 .editing .del{display:block}
 .empty-group{color:var(--muted);font-size:.95rem;margin:0}
 
-.p-menu.tight .key{padding:7px 8px 8px}
-.p-menu.tight .key .emoji{position:absolute;top:6px;right:7px;font-size:1rem}
-.p-menu.tight .key .name{
+.p-menu.tight .keys:not(.dep-keys) .key{padding:7px 8px 8px}
+.p-menu.tight .keys:not(.dep-keys) .key .emoji{position:absolute;top:6px;right:7px;font-size:1rem}
+.p-menu.tight .keys:not(.dep-keys) .key .name{
   margin-top:0;padding-right:20px;font-size:.84rem;line-height:1.12;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
-.p-menu.tight .key .price{font-size:.8rem}
+.p-menu.tight .keys:not(.dep-keys) .key .price{font-size:.8rem}
 
 /* ---------- editor ---------- */
 .editor{
@@ -839,7 +860,7 @@ input[type=text],input[type=number],select{
       ariaDel:n=>`Remove ${n}`, ariaMinus:n=>`Remove one ${n}`, ariaPlus:n=>`Add one ${n}`,
       optDeposit:"Deposit",
       depHint:"Deposit buttons (type Deposit) are separate from products: tap one to charge it, and its return button pays it back.",
-      retHead:"Deposit returns", retOf:n=>`${n} back`,
+      retHead:"Deposit returns", depOut:n=>/deposit/i.test(n) ? n : `${n} deposit`, depBack:n=>/return/i.test(n) ? n : `${n} returned`, depReturn:"Return",
       depNet:d=>`incl. deposit ${d}`,
       payOut:"Pay out", toastPayout:t=>`Paid out ${t} deposit. Saved to history.`, histPayout:t=>`Paid out ${t}`,
       colDep:"Deposit", colTaken:"Taken", colBack:"Back", colOpen:"Open", colOpenAmt:"Open value",
@@ -909,7 +930,7 @@ input[type=text],input[type=number],select{
       ariaDel:n=>`${n} entfernen`, ariaMinus:n=>`Ein ${n} weniger`, ariaPlus:n=>`Ein ${n} mehr`,
       optDeposit:"Pfand",
       depHint:"Pfand-Buttons (Typ Pfand) sind unabhängig von Produkten: Antippen berechnet das Pfand, der Rückgabe-Button zahlt es wieder aus.",
-      retHead:"Pfandrückgabe", retOf:n=>`${n} zurück`,
+      retHead:"Pfandrückgabe", depOut:n=>/pfand/i.test(n) ? n : `${n}-Pfand`, depBack:n=>/zurück/i.test(n) ? n : `${n} zurückgegeben`, depReturn:"Rückgabe",
       depNet:d=>`inkl. Pfand ${d}`,
       payOut:"Auszahlen", toastPayout:t=>`${t} Pfand ausgezahlt. Im Verlauf gespeichert.`, histPayout:t=>`${t} ausgezahlt`,
       colDep:"Pfand", colTaken:"Raus", colBack:"Zurück", colOpen:"Offen", colOpenAmt:"Offener Betrag",
@@ -1002,6 +1023,15 @@ input[type=text],input[type=number],select{
     order = next;
     save(KEY_MENU, menu); save(KEY_ORDER, order);
   }
+  // an order never holds both charges and returns of the same deposit: they cancel out
+  for(const id of Object.keys(order)){
+    if(isRet(id) || !(order[RET + id] > 0)) continue;
+    const n = Math.min(order[id], order[RET + id]);
+    order[id] -= n; order[RET + id] -= n;
+    if(!order[id]) delete order[id];
+    if(!order[RET + id]) delete order[RET + id];
+    save(KEY_ORDER, order);
+  }
   const currency = "€";
   try{ localStorage.removeItem("orderTally.currency.v1"); }catch(e){}
   let history = load(KEY_HIST, []);
@@ -1014,6 +1044,7 @@ input[type=text],input[type=number],select{
     lang = /^de\b/i.test(nav) ? "de" : "en";
   }
   let editing = false;
+  const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   let editId = null;
 
   const $ = id => document.getElementById(id);
@@ -1067,20 +1098,35 @@ input[type=text],input[type=number],select{
 
   /* ---------- keys ---------- */
   const EMOJI = {food:"🍽️", drink:"🥤", deposit:"♻️"};
+  // A key's emoji shows what the customer gets from that tap: the burger, the cup, and on a
+  // deposit return, cash back. (A banknote, not a coin: 🪙 reads as a full moon on iOS.)
+  const DEP_BACK_EMOJI = "💶";
   function renderKeys(bumpId){
+    // badges showing now, so the ones that go away can shrink out instead of just vanishing
+    const shown = new Map([...document.querySelectorAll(".key .count")].map(b => [b.closest(".key").dataset.id, b.textContent]));
     const deps = depositItems();
     $("depGroup").hidden = !deps.length;
-    const retKey = m => {
-      const id = RET + m.id, c = order[id] || 0, n = T("retOf")(nm(m));
-      return `<div class="slot slot-ret">
-          <button class="key ret" data-id="${id}" aria-label="${esc(T("ariaKey")(n, money(-m.price), c))}">
-            <span class="ktop"><span class="emoji" aria-hidden="true">↩️</span></span>
-            <span class="name">${esc(n)}</span>
-            <span class="foot"><span class="price">${money(-m.price)}</span></span>
-            ${c ? `<span class="count${bumpId===id?" bump":""}" aria-hidden="true">${c}</span>` : ""}
+    // one card per deposit item holding two keys laid out like the product keys (emoji, name,
+    // amount): the charge key carries the item's emoji, name and price; the return key says
+    // "Return" with cash as its emoji and the amount paid back.
+    const half = (m, ret) => {
+      const id = ret ? RET + m.id : m.id, c = order[id] || 0;
+      const label = ret ? T("depReturn") : nm(m), p = money(ret ? -m.price : m.price);
+      const icon = ret ? DEP_BACK_EMOJI : (m.emoji || EMOJI.deposit);
+      const aria = ret ? `${nm(m)} – ${label}` : label;
+      return `<div class="slot${ret ? " slot-ret" : ""}">
+          <button class="key ${ret ? "ret" : "deposit"}" data-id="${id}" aria-label="${esc(T("ariaKey")(aria, p, c))}">
+            <span class="ktop"><span class="emoji" aria-hidden="true">${esc(icon)}</span></span>
+            <span class="name">${esc(label)}</span>
+            <span class="foot"><span class="price">${p}</span></span>
+            ${c ? `<span class="count${bumpId===id?" bump":""}" aria-hidden="true">${ret ? "\u2212" : ""}${c}</span>` : ""}
           </button>
+          ${ret ? "" : `<button class="del" data-del="${m.id}" aria-label="${esc(T("ariaDel")(nm(m)))}">×</button>`}
         </div>`;
     };
+    const depCard = m => `<div class="dcard">
+        ${half(m, false)}${half(m, true)}
+      </div>`;
     for(const type of ["food","drink","deposit"]){
       const box = $({food:"foodKeys", drink:"drinkKeys", deposit:"depKeys"}[type]);
       const items = menu.filter(m => m.type === type);
@@ -1088,6 +1134,7 @@ input[type=text],input[type=number],select{
         box.innerHTML = type === "deposit" ? "" : `<p class="empty-group">${esc(T(type === "food" ? "emptyFood" : "emptyDrinks"))}</p>`;
         continue;
       }
+      if(type === "deposit"){ box.innerHTML = items.map(depCard).join(""); continue; }
       box.innerHTML = items.map(m => {
         const c = order[m.id] || 0;
         const n = nm(m);
@@ -1104,8 +1151,17 @@ input[type=text],input[type=number],select{
             ${c ? `<span class="count${bumpId===m.id?" bump":""}" aria-hidden="true">${c}</span>` : ""}
           </button>
           <button class="del" data-del="${m.id}" aria-label="${esc(T("ariaDel")(n))}">×</button>
-        </div>` + (type === "deposit" ? retKey(m) : "");
+        </div>`;
       }).join("");
+    }
+    if(editing || mqReduce.matches) return;
+    for(const [id, text] of shown){
+      const key = document.querySelector(`.key[data-id="${CSS.escape(id)}"]`);
+      if(!key || key.querySelector(".count")) continue;
+      const b = document.createElement("span");
+      b.className = "count gone"; b.ariaHidden = "true"; b.textContent = text;
+      b.addEventListener("animationend", () => b.remove());
+      key.append(b);
     }
   }
 
@@ -1149,7 +1205,8 @@ input[type=text],input[type=number],select{
 
   /* ---------- history ---------- */
   const baseName = l => l.name || (l.names && (l.names[lang] || l.names.en)) || "";
-  const lineName = l => l.ret ? T("retOf")(baseName(l)) : baseName(l);
+  // deposits say which way they went: "Cup deposit" / "Cup returned"
+  const lineName = l => isDep(l) ? T(l.ret ? "depBack" : "depOut")(baseName(l)) : baseName(l);
   const sameDay = (a,b) => a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
   function renderHistory(){
     const loc = lang === "de" ? "de-DE" : undefined;
@@ -1566,11 +1623,16 @@ input[type=text],input[type=number],select{
   function render(bumpId){ renderKeys(bumpId); renderOrder(); renderHistory(); fitKeys(); }
 
   function add(id, delta){
+    const tap = delta > 0;
+    // charging and returning the same deposit cancel out: adding one while the other is in the
+    // order takes one of the other away instead
+    const other = isRet(id) ? baseId(id) : RET + id;
+    if(tap && order[other] > 0 && menu.some(m => m.id === baseId(id) && m.type === "deposit")){ id = other; delta = -delta; }
     order[id] = Math.max(0, (order[id] || 0) + delta);
     if(order[id] === 0) delete order[id];
     save(KEY_ORDER, order);
     render(delta > 0 ? id : null);
-    if(delta > 0 && navigator.vibrate) navigator.vibrate(12);
+    if(tap && navigator.vibrate) navigator.vibrate(12);
   }
 
   /* ---------- clicks ---------- */
@@ -1979,8 +2041,8 @@ input[type=text],input[type=number],select{
   function fitKeys(){
     const pm = $("pMenu");
     if(!mqPhone.matches || editing){
-      pm.style.removeProperty("--keyH"); pm.style.removeProperty("--cols"); pm.style.removeProperty("--dcols");
-      pm.classList.remove("tight"); pm.style.overflowY = "";
+      pm.style.removeProperty("--keyH"); pm.style.removeProperty("--cols"); pm.style.removeProperty("--dcols"); pm.style.removeProperty("--secGap");
+      pm.classList.remove("tight", "dep-roomy"); pm.style.overflowY = "";
       return;
     }
     const nF = menu.filter(m => m.type === "food").length;
@@ -1989,27 +2051,47 @@ input[type=text],input[type=number],select{
     const groups = nR ? 3 : 2;
     const cs = getComputedStyle(pm);
     const heads = [...pm.querySelectorAll(".group:not([hidden]) h2")].reduce((a,h) => a + h.offsetHeight + 6, 0);
-    const avail = pm.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - heads - 10 * (groups - 1) - 6;
-    const GAP = 10, MAX = 150, MIN = 64;
-    // deposit pairs sit in one or more short rows (DEP of a product row's height, 48–64px)
-    // two pairs per row only when each button still gets ~110px
+    const avail = pm.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - heads - 10 * (groups - 1) - 2;
+    const GAP = 10, MAX = 170, MIN = 64, SEC = 10;
+    // deposit cards sit in one or more short rows (buttons DEP of a product row's height, 56–76px,
+    // plus CARD for the card's padding, see .p-menu .dcard). Two cards per row only
+    // when each button still gets ~105px
     const innerW = pm.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    const dCols = nR >= 2 && (innerW - 3 * 10) / 4 >= 110 ? 4 : 2;
-    const DEP = 0.5, dRows = Math.ceil(2 * nR / dCols);
+    const dCols = nR >= 2 && (innerW - 10 - 2 * 12 - 2 * 6) / 4 >= 105 ? 2 : 1;
+    const DEP = 0.5, CARD = 14, DEP_FULL = 76, dRows = Math.ceil(nR / dCols);
     let pick = null;
     for(const cols of [3, 4]){
       const rows = Math.max(1, Math.ceil(nF/cols)) + Math.max(1, Math.ceil(nD/cols));
-      const free = avail - GAP * (rows + dRows - groups);
-      const dH = Math.max(48, Math.min(64, Math.round(DEP * free / (rows + DEP * dRows))));
+      const free = avail - GAP * (rows + dRows - groups) - CARD * dRows;
+      let dH = Math.max(56, Math.min(76, Math.round(DEP * free / (rows + DEP * dRows))));
+      // deposit keys get the full layout (DEP_FULL tall) whenever product keys keep theirs anyway
+      if(dH < DEP_FULL && (free - dRows * DEP_FULL) / rows >= 92) dH = DEP_FULL;
       const h = (free - dRows * dH) / rows;
-      if(h >= 84 || cols === 4){ pick = {cols, h, dH}; break; }
+      if(h >= 84 || cols === 4){ pick = {cols, h, dH, rows, free}; break; }
     }
-    const h = Math.max(MIN, Math.min(MAX, Math.floor(pick.h)));
+    let h = Math.max(MIN, Math.min(MAX, Math.floor(pick.h)));
+    // Product buttons first grow to MAX. Space still left over makes the deposit row taller
+    // (up to ~55% of a product button), then spreads the sections apart (up to 40px more),
+    // and whatever remains after that goes back to all the rows so nothing piles up below.
+    let dH = pick.dH, spare = pick.free - pick.rows * h - dRows * dH;
+    if(spare > 0 && dRows){
+      const grow = Math.max(0, Math.min(Math.floor(spare / dRows), Math.round(h * 0.55) - dH));
+      dH += grow; spare -= grow * dRows;
+    }
+    const extra = spare > 0 ? Math.min(40, Math.floor(spare / (groups - 1))) : 0;
+    const sec = SEC + extra;
+    spare -= extra * (groups - 1);
+    if(spare > 0){
+      const unit = Math.floor(spare / (pick.rows + 0.55 * dRows));
+      h += unit; dH += Math.floor(unit * 0.55);
+    }
     pm.style.setProperty("--cols", pick.cols);
     pm.style.setProperty("--keyH", h + "px");
-    pm.style.setProperty("--depH", pick.dH + "px");
+    pm.style.setProperty("--depH", dH + "px");
+    pm.style.setProperty("--secGap", sec + "px");
     pm.style.setProperty("--dcols", dCols);
     pm.classList.toggle("tight", h < 92);
+    pm.classList.toggle("dep-roomy", dH >= DEP_FULL);
     // if even 4 columns at minimum size can't fit, allow scrolling as a last resort
     pm.style.overflowY = pick.h < MIN ? "auto" : "";
   }
