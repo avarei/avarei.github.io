@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Order Tally</title>
 <meta name="theme-color" content="#21412f">
+<script>try{var t=JSON.parse(localStorage.getItem("orderTally.theme.v1"));if(t==="light"||t==="dark"||t==="xmas")document.documentElement.dataset.theme=t;}catch(e){}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -39,7 +40,7 @@
   padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
+  :root:not([data-theme]){
     --bg:#121a15; --ink:#e4ebe5; --muted:#93a398; --bar:#1b3325; --bar-ink:#e4ebe5;
     --food:#d9a933; --food-ink:#221a03; --food-edge:#9c7a1d;
     --drink:#5f97bf; --drink-ink:#061522; --drink-edge:#3d6a8b;
@@ -48,12 +49,36 @@
   }
 }
 :root[data-theme="dark"]{
+  color-scheme:dark;
   --bg:#121a15; --ink:#e4ebe5; --muted:#93a398; --bar:#1b3325; --bar-ink:#e4ebe5;
   --food:#d9a933; --food-ink:#221a03; --food-edge:#9c7a1d;
   --drink:#5f97bf; --drink-ink:#061522; --drink-edge:#3d6a8b;
   --paper:#efeadb; --paper-ink:#1d1d1a; --paper-rule:#b2ac99;
   --field:#1b241e; --danger:#f2766b; --focus:#7db4ff;
 }
+:root[data-theme="xmas"]{
+  color-scheme:light;
+  --bg:#f4eee3; --ink:#1f2a22; --muted:#6c655a; --bar:#8f1d22; --bar-ink:#fbf3e6;
+  --food:#c7343c; --food-ink:#fff6ee; --food-edge:#8f1d22;
+  --drink:#2f7a4b; --drink-ink:#f1fbf3; --drink-edge:#1d5434;
+  --paper:#fffaf0; --paper-ink:#1d1d1a; --paper-rule:#d8c9a8;
+  --field:#ffffff; --danger:#a8201a; --focus:#1c6dd0;
+}
+:root[data-theme="xmas"] h1::after{content:" 🎄";font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+:root[data-theme="xmas"] .bar .paid{background:#e8b84a;color:#2b2205}
+:root[data-theme="xmas"] .bar .reset{border-color:#ffd59a;color:#ffd59a}
+:root[data-theme="xmas"] .bar .reset.armed{background:#ffd59a;color:var(--bar)}
+/* falling snow behind everything; cards and keys cover it */
+:root[data-theme="xmas"] body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:
+    radial-gradient(circle at 20% 30%, #c9d6de 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 80%, #c9d6de 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 45% 60%, #d6e0e6 0 2.5px, transparent 3.5px);
+  background-size:140px 140px, 90px 90px, 210px 210px;
+  animation:snow 24s linear infinite;
+}
+@keyframes snow{to{background-position:30px 140px, -20px 180px, 40px 210px}}
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 html,body{margin:0;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -593,7 +618,9 @@ input[type=text],input[type=number],select{
   font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
 }
 .lang[aria-pressed="true"]{opacity:1;filter:none;border-color:var(--ink)}
+.srow .seg{margin:0}
 @media (prefers-reduced-motion: reduce){
+  :root[data-theme="xmas"] body::before{animation:none}
   .key,.count.bump{transition:none;animation:none}
 }
 </style>
@@ -713,6 +740,15 @@ input[type=text],input[type=number],select{
             <button class="lang" data-lang="de" lang="de" aria-label="Deutsch" title="Deutsch">🇩🇪</button>
           </div>
         </div>
+        <div class="srow">
+          <h3 id="themeLbl" data-t="theme">Theme</h3>
+          <div class="seg" id="themes" role="group" aria-labelledby="themeLbl">
+            <button data-theme-opt="auto" data-t="thAuto">Auto</button>
+            <button data-theme-opt="light" data-t="thLight">Light</button>
+            <button data-theme-opt="dark" data-t="thDark">Dark</button>
+            <button data-theme-opt="xmas" data-t="thXmas">Christmas</button>
+          </div>
+        </div>
         <div class="srow srow-data">
           <h3 data-t="data">Data</h3>
           <div class="sbtns">
@@ -791,6 +827,7 @@ input[type=text],input[type=number],select{
   const KEY_ORDER = "orderTally.order.v1";
   const KEY_LANG = "orderTally.lang.v1";
   const KEY_HIST = "orderTally.history.v1";
+  const KEY_THEME = "orderTally.theme.v1";
   const HIST_MAX = 1000;
   const HIST_SHOWN = 10;
 
@@ -834,7 +871,7 @@ input[type=text],input[type=number],select{
       colItem:"Item", colQty:"Qty", colRev:"Sales",
       foodLbl:"Food", drinkLbl:"Drinks", otherLbl:"Other",
       noStats:"No paid orders in this period yet.",
-      settings:"Settings", data:"Data", exportBtn:"Export", importBtn:"Import",
+      settings:"Settings", theme:"Theme", thAuto:"Auto", thLight:"Light", thDark:"Dark", thXmas:"Christmas", data:"Data", exportBtn:"Export", importBtn:"Import",
       dataHint:"Export saves the menu and all orders as a JSON file. Import can replace the menu and add orders from such a file.",
       impTitle:"Import", impGo:"Import", cancel:"Cancel",
       impMenuLbl:n=>`Replace the menu with the ${n===1?"1 button":n+" buttons"} from the file`,
@@ -904,7 +941,7 @@ input[type=text],input[type=number],select{
       colItem:"Artikel", colQty:"Anz.", colRev:"Umsatz",
       foodLbl:"Speisen", drinkLbl:"Getränke", otherLbl:"Sonstiges",
       noStats:"In diesem Zeitraum gibt es noch keine bezahlten Bestellungen.",
-      settings:"Einstellungen", data:"Daten", exportBtn:"Exportieren", importBtn:"Importieren",
+      settings:"Einstellungen", theme:"Design", thAuto:"Auto", thLight:"Hell", thDark:"Dunkel", thXmas:"Weihnachten", data:"Daten", exportBtn:"Exportieren", importBtn:"Importieren",
       dataHint:"Exportieren speichert das Menü und alle Bestellungen als JSON-Datei. Beim Importieren kann das Menü ersetzt und Bestellungen können hinzugefügt werden.",
       impTitle:"Importieren", impGo:"Importieren", cancel:"Abbrechen",
       impMenuLbl:n=>`Menü durch die ${n===1?"1 Button":n+" Buttons"} aus der Datei ersetzen`,
@@ -1095,6 +1132,26 @@ input[type=text],input[type=number],select{
     save(KEY_LANG, lang);
     applyLang();
   }));
+
+  /* ---------- theme ---------- */
+  const THEMES = ["auto", "light", "dark", "xmas"];
+  let theme = load(KEY_THEME, "auto");
+  if(!THEMES.includes(theme)) theme = "auto";
+  const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+  function applyTheme(){
+    const root = document.documentElement;
+    if(theme === "auto") root.removeAttribute("data-theme"); else root.dataset.theme = theme;
+    document.querySelectorAll("[data-theme-opt]").forEach(b => b.setAttribute("aria-pressed", b.dataset.themeOpt === theme));
+    const dark = theme === "dark" || (theme === "auto" && mqDark.matches);
+    document.querySelector('meta[name="theme-color"]').content = theme === "xmas" ? "#8f1d22" : dark ? "#1b3325" : "#21412f";
+  }
+  document.querySelectorAll("[data-theme-opt]").forEach(b => b.addEventListener("click", () => {
+    theme = b.dataset.themeOpt;
+    save(KEY_THEME, theme);
+    applyTheme();
+  }));
+  if(mqDark.addEventListener) mqDark.addEventListener("change", applyTheme);
+  applyTheme();
 
   /* ---------- keys ---------- */
   const EMOJI = {food:"🍽️", drink:"🥤", deposit:"♻️"};
