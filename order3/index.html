@@ -1103,7 +1103,12 @@ input[type=text],input[type=number],select{
   const DEP_BACK_EMOJI = "💶";
   function renderKeys(bumpId){
     // badges showing now, so the ones that go away can shrink out instead of just vanishing
-    const shown = new Map([...document.querySelectorAll(".key .count")].map(b => [b.closest(".key").dataset.id, b.textContent]));
+    // A badge that is already fading keeps how far along it is, so a re-render mid-fade carries
+    // on from there instead of starting the fade over (taps faster than the fade kept it alive).
+    const shown = new Map([...document.querySelectorAll(".key .count")].map(b => {
+      const a = b.classList.contains("gone") && b.getAnimations ? b.getAnimations()[0] : null;
+      return [b.closest(".key").dataset.id, {text: b.textContent, done: a ? Number(a.currentTime) || 0 : 0}];
+    }));
     const deps = depositItems();
     $("depGroup").hidden = !deps.length;
     // one card per deposit item holding two keys laid out like the product keys (emoji, name,
@@ -1155,12 +1160,16 @@ input[type=text],input[type=number],select{
       }).join("");
     }
     if(editing || mqReduce.matches) return;
-    for(const [id, text] of shown){
+    const GONE_MS = 200; // .count.gone animation length
+    for(const [id, {text, done}] of shown){
+      if(done >= GONE_MS) continue;
       const key = document.querySelector(`.key[data-id="${CSS.escape(id)}"]`);
       if(!key || key.querySelector(".count")) continue;
       const b = document.createElement("span");
       b.className = "count gone"; b.ariaHidden = "true"; b.textContent = text;
+      if(done) b.style.animationDelay = `-${done}ms`;
       b.addEventListener("animationend", () => b.remove());
+      setTimeout(() => b.remove(), GONE_MS - done + 100); // in case animationend never fires
       key.append(b);
     }
   }
