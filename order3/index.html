@@ -6,16 +6,16 @@
 <title>Order Tally</title>
 <meta name="theme-color" content="#21412f">
 <script>
-/* theme before first paint; a link can set it with ?theme=auto|light|dark|christmas (saved like the setting, then removed from the URL) */
+/* theme before first paint; a link can set it with ?theme=auto|light|dark|christmas|military (saved like the setting, then removed from the URL) */
 try{
   var K="orderTally.theme.v1", q=new URLSearchParams(location.search).get("theme");
-  q={auto:"auto",light:"light",dark:"dark",xmas:"xmas",christmas:"xmas",weihnachten:"xmas",weihnachtsmarkt:"xmas"}[(q||"").toLowerCase()];
+  q={auto:"auto",light:"light",dark:"dark",xmas:"xmas",christmas:"xmas",weihnachten:"xmas",weihnachtsmarkt:"xmas",mil:"mil",military:"mil",army:"mil",militaer:"mil","militär":"mil"}[(q||"").toLowerCase()];
   if(q) localStorage.setItem(K, JSON.stringify(q));
   // take it out of the address again, so a bookmark or the installed app does not set it on every launch
   var u=new URL(location.href);
   if(u.searchParams.has("theme")){ u.searchParams.delete("theme"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); }
   var t=q||JSON.parse(localStorage.getItem(K));
-  if(t==="light"||t==="dark"||t==="xmas") document.documentElement.dataset.theme=t;
+  if(t==="light"||t==="dark"||t==="xmas"||t==="mil") document.documentElement.dataset.theme=t;
 }catch(e){}
 </script>
 <meta name="mobile-web-app-capable" content="yes">
@@ -24,7 +24,7 @@ try{
 <meta name="apple-mobile-web-app-title" content="Order Tally">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=Saira+Stencil+One&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#e4e9e1;
@@ -83,6 +83,177 @@ try{
   --dep:#2f5e3f; --dep-ink:#eef7ef; --dep-edge:#1b3a26; --dep-out:#ffc2b8; /* fir green */
   --paper:#f4e7cd; --paper-ink:#2a1d12; --paper-rule:#c9b38c;
   --field:#2a2026; --danger:#f2766b; --focus:#ffd27a;
+}
+/* Military: field camp at the mess tent. Olive drab, ration tan, gunmetal, stencil lettering,
+   a woodland camo bar and a manila requisition form for the receipt */
+:root[data-theme="mil"]{
+  color-scheme:light;
+  --bg:#e6dab6; --ink:#24200f; --muted:#6e6447; --bar:#3a3f27; --bar-ink:#f1f0e2; /* --bg is the manila sheet */
+  --food:#c9b27c; --food-ink:#231c0a; --food-edge:#8a7544; /* ration tan */
+  --drink:#8a9650; --drink-ink:#12150a; --drink-edge:#565f2c; /* olive drab */
+  --dep:#97a4a6; --dep-ink:#0f1a1d; --dep-edge:#5f6e71; --dep-out:#7a1a12; /* gunmetal */
+  --paper:#f5efdc; --paper-ink:#24200f; --paper-rule:#c4b68e;
+  --field:#f5efdc; --danger:#a3271c; --focus:#2f5fb3;
+  --camo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0078' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.27 0 0 0 0 0.3 0 0 0 0 0.17 90 0 0 0 -43'/%3E%3C/filter%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0094' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.23 0 0 0 0 0.14 90 0 0 0 -48'/%3E%3C/filter%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0125' numOctaves='4' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.1 0 0 0 0 0.07 90 0 0 0 -52'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='%23697049'/%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+  --worn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -4 0 0 0 3.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+  --worn-heavy:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -4.6 0 0 0 3.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E"); /* the same, more ink missing */ /* specks where a rubber stamp left no ink */
+  --fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9 0.35' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.12 0 0 0 -1.6 1.0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='.22'/%3E%3C/svg%3E");
+  --stencil:"Saira Stencil One", "Impact", var(--sans);
+}
+:root[data-theme="mil"] h1,
+:root[data-theme="mil"] .group h2,
+:root[data-theme="mil"] .receipt h2,
+:root[data-theme="mil"] .settings h2,
+:root[data-theme="mil"] .more-title{font-family:var(--stencil);font-weight:400;letter-spacing:.06em;text-transform:uppercase}
+:root[data-theme="mil"] h1{color:#f1ecd2;text-shadow:0 1px 0 rgba(0,0,0,.6), 0 0 6px rgba(0,0,0,.45)}
+:root[data-theme="mil"] h1::before{content:"★ ";color:#e3cc74}
+/* the keys are ration tins seen from above: a silver rolled rim (conic gradient, so it catches
+   the light differently all the way round), the painted lid, a steel can side below, and a
+   pull-tab latch riveted in the top corner, its ring angled in toward the lid, that lifts when pressed */
+:root[data-theme="mil"] .key{
+  --lid:var(--food);
+  border-radius:12px;background:var(--lid);
+  box-shadow:
+    inset 0 1px 2px rgba(0,0,0,.3),
+    0 5px 0 #646b70, 0 7px 6px rgba(0,0,0,.45);
+}
+:root[data-theme="mil"] .key.drink{--lid:var(--drink)}
+/* the rim is an overlay ring rather than a border, so the keys keep the same inner space as in
+   the other themes (the menu fits its keys to the screen and has no pixels to spare) */
+:root[data-theme="mil"] .key::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:4px;pointer-events:none;
+  background:conic-gradient(from 200deg, #f6f8f9, #8b9298 11%, #e4e7e9 23%, #6b7278 37%, #f2f4f5 50%, #9ba2a7 63%, #eceff1 76%, #767d83 89%, #f6f8f9);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+:root[data-theme="mil"] .key.deposit,:root[data-theme="mil"] .key.ret{--lid:var(--dep)}
+:root[data-theme="mil"] .key:active{
+  box-shadow:
+    inset 0 1px 2px rgba(0,0,0,.3),
+    0 1px 0 #646b70, 0 2px 3px rgba(0,0,0,.45);
+}
+:root[data-theme="mil"] .key::after{
+  content:"";position:absolute;right:5px;top:8px;width:38px;height:20px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='20' viewBox='0 0 38 20'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fbfcfc'/%3E%3Cstop offset='.42' stop-color='%23a7aeb3'/%3E%3Cstop offset='.58' stop-color='%23e2e5e7'/%3E%3Cstop offset='1' stop-color='%236c737a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill-rule='evenodd' fill='url%28%23s%29' stroke='%23474d52' stroke-width='.8' d='M10 1.5h17a8.5 8.5 0 0 1 0 17H10a8.5 8.5 0 0 1 0-17zM10 6.2h8.5a3.8 3.8 0 0 1 0 7.6H10a3.8 3.8 0 0 1 0-7.6z'/%3E%3Ccircle cx='28' cy='10' r='4.3' fill='url%28%23s%29' stroke='%23474d52' stroke-width='.8'/%3E%3Ccircle cx='28' cy='10' r='1.6' fill='%235b6268'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.45));
+  transform-origin:28px 10px; /* the rivet */
+  transform:rotate(var(--tilt,-30deg));
+  transition:transform .12s ease, filter .12s ease;
+}
+:root[data-theme="mil"] .key .count{z-index:1} /* the badge sits over the latch */
+:root[data-theme="mil"] .key:active::after{
+  transform:rotate(var(--tilt,-30deg)) perspective(80px) rotateY(45deg);
+  filter:drop-shadow(-4px 6px 3px rgba(0,0,0,.45));
+}
+@media (max-width:520px){
+  :root[data-theme="mil"] .key::after{width:30px;height:16px;right:5px;top:7px;transform-origin:22px 8px}
+}
+/* compact keys already use the top corner for their emoji and need every pixel of width for the
+   name, so their latch moves to the bottom corner beside the price, its ring tilted up toward the lid */
+:root[data-theme="mil"] .p-menu.tight .keys:not(.dep-keys) .key::after{top:auto;bottom:6px;right:5px;--tilt:20deg;width:24px;height:13px;transform-origin:17.7px 6.5px}
+@media (max-width:859px){
+  :root[data-theme="mil"] #app:not(.editing) .p-menu:not(.dep-roomy) .dcard .key::after{top:auto;bottom:6px;--tilt:30deg}
+}
+/* the tab bar is a stack of manila dossier folders on the camo: the tabs overlap, the open one
+   is the front folder and joins the sheet below, the count is a red rubber stamp. The folder shape is drawn
+   by ::before so the tab itself is not clipped and can cast a shadow onto the folder behind it */
+:root[data-theme="mil"] .tabs{border:0;border-radius:0;overflow:visible;padding:0 6px;margin-bottom:0}
+:root[data-theme="mil"] .tab{
+  position:relative;z-index:var(--z);background:transparent;color:#4a3f26;padding:9px 6px 7px;
+  font-family:var(--stencil);font-weight:400;text-transform:uppercase;letter-spacing:.08em;
+  filter:drop-shadow(0 0 2.5px rgba(0,0,0,.55));
+  /* no folder shades the sheet: the shadow stops at its edge (the clip cuts the filter's shadow off at
+     the bottom only, the open folder's too, as it joins the sheet there). The folders reach 1px down over
+     the sheet's top edge, as the bar ends on a fraction of a pixel and would leave a hairline seam there
+     (the folder shape goes a pixel further still, so the cut runs through it and not its shaded edge) */
+  clip-path:inset(-10px -10px -1px -10px);
+}
+:root[data-theme="mil"] .tab + .tab{border-left:0;margin-left:-14px}
+:root[data-theme="mil"] .tab::before{
+  content:"";position:absolute;inset:0 0 -2px;z-index:-1;
+  background:linear-gradient(var(--folder), color-mix(in srgb, var(--folder) 82%, #000));
+  clip-path:polygon(9% 0, 91% 0, 100% 100%, 0 100%);
+}
+/* the folders further back sit lower in the stack and a shade darker */
+:root[data-theme="mil"] #tab0{--z:3;--folder:#b3a57a}
+:root[data-theme="mil"] #tab1{--z:2;--folder:#a89a70}
+:root[data-theme="mil"] #tab2{--z:1;--folder:#9d8f66}
+:root[data-theme="mil"] #tabs .tab[aria-selected="true"]{ /* #tabs: outranks the per-folder colours above */
+  --z:4;--folder:var(--bg);color:#24200f;background:transparent; /* the paper of the sheet below: folder and sheet are one */
+  filter:drop-shadow(0 -1px 2px rgba(0,0,0,.45));
+}
+:root[data-theme="mil"] .tab[aria-selected="true"]::before{background:var(--folder)}
+:root[data-theme="mil"] .tbadge{
+  background:transparent;color:#9a2a22;border:2px solid #9a2a22;border-radius:3px 4px 2px 4px;transform:rotate(-8deg);font-weight:600;
+  /* worn ink like the PAID stamp, coarser and more worn so it shows on so small a stamp; a second
+     layer keeps at least 75% of the ink over the number itself, so the digit stays legible */
+  -webkit-mask:linear-gradient(rgba(0,0,0,.75), rgba(0,0,0,.75)) content-box, var(--worn-heavy) 0 0/170px 170px border-box;
+  mask:linear-gradient(rgba(0,0,0,.75), rgba(0,0,0,.75)) content-box add, var(--worn-heavy) 0 0/170px 170px border-box;
+}
+/* the document lies on camouflage: the camo is the page background (it tiles seamlessly), the
+   title and the folder tabs sit on it, and the main section is the manila sheet */
+:root[data-theme="mil"] body{background:var(--camo) 0 0/640px 640px, #697049}
+:root[data-theme="mil"] main{background:var(--fibre) 0 0/240px 240px, var(--bg)}
+:root[data-theme="mil"] .editbar-lbl{color:#f1ecd2;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+@media (min-width:860px){
+  :root[data-theme="mil"] header{padding-bottom:2px} /* gives the sheet's top margin back, so the page is no taller */
+  :root[data-theme="mil"] main{padding-top:14px;margin-bottom:40px;border-radius:3px;box-shadow:0 10px 30px rgba(0,0,0,.5), 0 2px 4px rgba(0,0,0,.4)}
+}
+/* the bottom section is the payment block at the foot of the form: a double rule with its title on it,
+   the total as a filled-in field, Reset as a void box, and Pay as the rubber stamp */
+:root[data-theme="mil"] .bar{
+  --stamp-bg:#ddd0a6;
+  background:var(--fibre) 0 0/240px 240px, var(--stamp-bg);color:var(--ink);
+  border-top:4px double #4a4128;padding-top:8px; /* rule + padding = the default 12px */
+}
+:root[data-theme="mil"] .bar::before{
+  content:"Payment";position:absolute;left:clamp(16px,4vw,32px);top:-.75em;padding:0 6px;
+  background:var(--stamp-bg);color:#4a4128;font-family:var(--stencil);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;line-height:1.2;
+}
+:root[data-theme="mil"][lang="de"] .bar::before{content:"Zahlung"}
+:root[data-theme="mil"] .bar .btotal{
+  flex:0 1 auto;margin-right:auto;padding:0 8px;border-radius:2px;
+  border:1.5px solid #4a4128;background:rgba(255,252,240,.45);
+}
+:root[data-theme="mil"] .bar .btotal small{font-family:var(--stencil);text-transform:uppercase;letter-spacing:.08em;opacity:.75}
+:root[data-theme="mil"] .bar .btotal strong{white-space:nowrap}
+:root[data-theme="mil"] .reset{
+  font-family:var(--stencil);font-weight:400;text-transform:uppercase;letter-spacing:.08em;border-radius:2px;
+  padding:6px 7px;font-size:.82rem;letter-spacing:.04em;color:#8a2219;border:1.5px dashed #8a2219;background:transparent;
+}
+:root[data-theme="mil"] .reset.armed{color:#f5efdc;background:#a3271c;border-style:solid}
+/* Pay is the field on the form where the payment gets stamped: a ruled box with its printed caption.
+   The moment a press starts, the red PAID stamp comes down into it (the script adds .stamped on
+   pointerdown); it stays while the payment is being taken and is gone once that is done or cancelled.
+   Desktop's Pay in the receipt is the same field. */
+:root[data-theme="mil"] .paid{
+  position:relative;overflow:visible;
+  font-family:var(--stencil);font-weight:400;text-transform:uppercase;letter-spacing:.1em;font-size:1rem;
+  color:#4a4128;background:rgba(255,252,240,.5);border:1.5px solid #4a4128;border-radius:2px;
+  padding:11px 18px;min-width:120px; /* with the 1.5px border: the default height */
+  box-shadow:inset 0 0 0 3px rgba(255,252,240,.5), inset 0 0 0 4px rgba(74,65,40,.35); /* a faint inner rule */
+}
+:root[data-theme="mil"] .paid::after{
+  content:"Paid";position:absolute;left:50%;top:50%;padding:2px 12px;pointer-events:none;
+  font-size:1.35rem;letter-spacing:.12em;line-height:1.2;white-space:nowrap;
+  color:#a3271c;border:3px solid #a3271c;border-radius:4px;
+  box-shadow:inset 0 0 0 2px rgba(255,252,240,.4), inset 0 0 0 3.5px #a3271c;
+  mix-blend-mode:multiply;
+  -webkit-mask:var(--worn) 0 0/140px 140px;mask:var(--worn) 0 0/140px 140px;
+  display:none;opacity:0;transform:translate(-50%,-50%) rotate(-9deg) scale(1.9);
+}
+:root[data-theme="mil"][lang="de"] .paid::after{content:"Bezahlt"}
+:root[data-theme="mil"] .paid.stamped::after{display:block;animation:stamp-down .16s cubic-bezier(.5,0,.75,0) forwards}
+:root[data-theme="mil"] .paid.stamped{animation:stamp-thud .22s ease-out .14s;color:rgba(74,65,40,.3);transition:color .1s .12s} /* the printed caption recedes under the ink */
+@keyframes stamp-down{
+  0%{opacity:0;transform:translate(-50%,-50%) rotate(-9deg) scale(1.9)}
+  100%{opacity:.92;transform:translate(-50%,-50%) rotate(-9deg) scale(1)}
+}
+@keyframes stamp-thud{30%{transform:translateY(2px) scale(.98)}}
+:root[data-theme="mil"] .paid:disabled{opacity:.4}
+@media (max-width:400px){
+  :root[data-theme="mil"] .bar{gap:10px}
+  :root[data-theme="mil"] .bar .paid{padding:11px 10px;min-width:0;letter-spacing:.05em}
 }
 /* the title keeps its space (and stays readable for screen readers) but is not shown;
    the lights hang in exactly that space, so the layout matches the other themes */
@@ -169,7 +340,11 @@ h1{font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:800;letter-spacing:-.02em;ma
   background:transparent;border:2px solid currentColor;border-radius:999px;
   padding:7px 16px;font-weight:700;cursor:pointer;color:var(--ink);white-space:nowrap;
 }
-.ghost[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ghost[aria-pressed="true"],.ghost.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* both labels share one grid cell so the button is always as wide as the longer one */
+#payExact{display:inline-grid}
+#payExact>span{grid-area:1/1}
+#payExact.go>.ex,#payExact:not(.go)>.cf{visibility:hidden}
 
 /* ===== layout: phones = three swipeable panels, computers = two columns ===== */
 .tabs{display:none}
@@ -306,6 +481,15 @@ h1{font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:800;letter-spacing:-.02em;ma
   .shell > .bar{position:relative;left:auto;right:auto;bottom:auto;flex:none}
 }
 @media (max-width:859px) and (prefers-reduced-motion: reduce){.track{transition:none}}
+/* military, phones: tapping a folder tab turns the sheet (turnTo). Whichever way you go, a copy of the
+   current sheet is picked up by its lower left corner and folded back across itself until it is gone over
+   the top right, uncovering the sheet goTab has already switched to underneath: a sheet is always taken
+   off, never put on. The fold is drawn as two clip-paths: what is left of the sheet, and the flap folded over it. */
+.page-turn{position:absolute;inset:0;z-index:5;pointer-events:none}
+.page-turn .pt-lay{position:absolute;inset:0;filter:drop-shadow(-1px 2px 5px rgba(0,0,0,.35))}
+.page-turn .pt-lay.flap{filter:drop-shadow(-3px 6px 9px rgba(0,0,0,.4))}
+.page-turn .pt-sheet{position:absolute;inset:0;overflow:hidden;background:var(--fibre) 0 0/240px 240px, var(--bg)}
+.page-turn .pt-sheet > .panel{height:100%;overflow:hidden}
 
 /* ---------- keys ---------- *//* ---------- keys ---------- */
 .group h2{font-size:1.05rem;font-weight:700;margin:0 0 10px;color:var(--muted)}
@@ -557,18 +741,74 @@ input[type=text],input[type=number],select{
 .coins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;justify-items:center;margin-bottom:18px}
 .money{position:relative;cursor:pointer;border:0;font-family:var(--sans);font-weight:800;user-select:none;-webkit-user-select:none;transition:transform .06s ease}
 .money:active{transform:scale(.94)}
-.note{height:56px;border-radius:8px;font-size:1.1rem;color:#fff;box-shadow:inset 0 0 0 3px rgba(255,255,255,.28)}
-.n500{background:#8e8f8a}.n1000{background:#c1504a}.n2000{background:#4a73b3}
-.n5000{background:#de8436;color:#2a1604}.n10000{background:#4b955a}.n20000{background:#cfa835;color:#2a2003}
-.coin{--d:62px;width:calc(var(--d) * var(--cs,1));height:calc(var(--d) * var(--cs,1));border-radius:999px;font-size:calc(.88rem * max(var(--cs,1), .85));white-space:nowrap;padding:0;letter-spacing:-.02em;color:#2a1d08;box-shadow:inset 0 0 0 3px rgba(0,0,0,.12)}
-.c1,.c2,.c5{background:#b86a3e;color:#fff4ea}
-.c10,.c20,.c50{background:#d8b24a}
-.c100{background:radial-gradient(circle,#c9ccd0 0 58%,#d8b24a 59%)}
-.c200{background:radial-gradient(circle,#d8b24a 0 58%,#c9ccd0 59%)}
+/* notes: in the proportions of the real ones (€5 120×62 mm up to €200 153×77 mm), so each value is
+   a step bigger. The €200 fills its column; the rest scale down from it. --nh caps the tallest note
+   when the screen is short; every note scales by the same factor, so they keep their sizes to each other. Soft printed tints with the value in deep ink, a pale
+   watermark window and a silver strip toward the right edge. */
+.notes{container-type:inline-size;align-items:center}
+.note{
+  --w:153;--h:77;--c:#aaa;--k:#333;
+  width:min(calc((100cqw - 2 * var(--ng,10px)) / 3 * var(--w) / 153), calc(var(--nh,72px) * var(--w) / 77));
+  aspect-ratio:var(--w) / var(--h);justify-self:center;
+  border-radius:5px;font-size:1.2rem;letter-spacing:-.01em;color:var(--k);
+  text-shadow:0 1px 0 rgba(255,255,255,.4);
+  background:
+    linear-gradient(90deg, rgba(0,0,0,0) 76%, rgba(255,255,255,.55) 76.5%, rgba(205,210,216,.7) 79%, rgba(255,255,255,.6) 81%, rgba(0,0,0,0) 81.5%),
+    radial-gradient(ellipse 13% 34% at 66% 50%, rgba(255,255,255,.45), rgba(255,255,255,0) 80%),
+    linear-gradient(90deg, color-mix(in srgb, var(--c) 72%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 88%, #000));
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.22),0 3px 8px rgba(0,0,0,.1);
+}
+.n500{--w:120;--h:62;--c:#a7ab9f;--k:#353a31}
+.n1000{--w:127;--h:67;--c:#e27a7c;--k:#6b1219}
+.n2000{--w:133;--h:72;--c:#86a6d8;--k:#1a2d60}
+.n5000{--w:140;--h:77;--c:#efa25a;--k:#673004}
+.n10000{--w:147;--h:77;--c:#76b285;--k:#164528}
+.n20000{--w:153;--h:77;--c:#e1bf66;--k:#584006}
+.note:active{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.2)}
+/* coins: struck metal. The face is drawn in ::before and the edge in ::after (both behind the label),
+   so the outline can be cut — the 20c's seven notches — without clipping the count badge; the shadow
+   is a drop-shadow on the button so it follows the cut outline. 10c, 50c and €2 have a reeded edge,
+   €1 the same reeding broken into segments. */
+.coin{
+  --d:62px;--m:#d4ab45;--rim:#9c7a22;--sz:calc(var(--d) * var(--cs,1));
+  width:var(--sz);height:var(--sz);border-radius:999px;isolation:isolate;background:none;
+  font-size:calc(.88rem * max(var(--cs,1), .85));white-space:nowrap;padding:0;letter-spacing:-.02em;
+  color:#3a2806;text-shadow:0 1px 0 rgba(255,255,255,.45);
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.3)) drop-shadow(0 2px 3px rgba(0,0,0,.12));
+}
+.coin::before,.coin::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit}
+.coin::before{
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255,255,255,.6), rgba(255,255,255,0) 42%),
+    radial-gradient(circle, rgba(0,0,0,0) 62%, rgba(0,0,0,.16) 100%),
+    var(--face, var(--m));
+  box-shadow:inset 0 0 0 2px var(--rim),inset 0 0 0 4px rgba(255,255,255,.35);
+}
+.coin:active{filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.c1,.c2,.c5{--m:#bd7046;--rim:#7e4120;color:#fff6ee;text-shadow:0 1px 1px rgba(60,20,0,.55)}
+.c10,.c20,.c50{--m:#d6b049;--rim:#9c7a22}
+.c100{--rim:#9c7a22;--face:radial-gradient(circle,#cdd1d5 0 55%,rgba(0,0,0,.28) 56% 58%,#d6b049 59%);color:#2b2e33}
+.c200{--rim:#8e939a;--face:radial-gradient(circle,#d6b049 0 55%,rgba(0,0,0,.28) 56% 58%,#cdd1d5 59%)}
 .c1{--d:50px}.c2{--d:54px}.c5{--d:58px}
 .c10{--d:54px}.c20{--d:58px}
-.mcount{position:absolute;top:-7px;right:-7px;cursor:pointer;min-width:26px;height:26px;padding:0 6px;display:grid;place-items:center;border-radius:999px;background:var(--ink);color:var(--bg);font-family:var(--mono);font-size:.8rem;font-weight:600;border:2px solid var(--bg)}
-.mcount::before{content:"";position:absolute;inset:-8px}
+/* reeding: fine, faint ridges around the outer 2.5px */
+.c10::after,.c50::after,.c200::after,.c100::after{
+  background:repeating-conic-gradient(rgba(0,0,0,.13) 0 1.5deg, rgba(255,255,255,.14) 1.5deg 3deg);
+  -webkit-mask:radial-gradient(closest-side, #0000 calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask:radial-gradient(closest-side, #0000 calc(100% - 2.5px), #000 calc(100% - 2px));
+}
+.c100::after{
+  background:
+    repeating-conic-gradient(rgba(0,0,0,0) 0 30deg, var(--rim) 30deg 45deg),
+    repeating-conic-gradient(rgba(0,0,0,.13) 0 1.5deg, rgba(255,255,255,.14) 1.5deg 3deg);
+}
+/* 20c: the "Spanish flower", seven notches in the edge */
+.c20{--nr:calc(var(--sz) * .065)}
+.c20::before{
+  -webkit-mask:radial-gradient(circle var(--nr) at 50.0% -3.0%, #0000 98%, #000),radial-gradient(circle var(--nr) at 91.4% 17.0%, #0000 98%, #000),radial-gradient(circle var(--nr) at 101.7% 61.8%, #0000 98%, #000),radial-gradient(circle var(--nr) at 73.0% 97.8%, #0000 98%, #000),radial-gradient(circle var(--nr) at 27.0% 97.8%, #0000 98%, #000),radial-gradient(circle var(--nr) at -1.7% 61.8%, #0000 98%, #000),radial-gradient(circle var(--nr) at 8.6% 17.0%, #0000 98%, #000);-webkit-mask-composite:source-in;
+  mask:radial-gradient(circle var(--nr) at 50.0% -3.0%, #0000 98%, #000),radial-gradient(circle var(--nr) at 91.4% 17.0%, #0000 98%, #000),radial-gradient(circle var(--nr) at 101.7% 61.8%, #0000 98%, #000),radial-gradient(circle var(--nr) at 73.0% 97.8%, #0000 98%, #000),radial-gradient(circle var(--nr) at 27.0% 97.8%, #0000 98%, #000),radial-gradient(circle var(--nr) at -1.7% 61.8%, #0000 98%, #000),radial-gradient(circle var(--nr) at 8.6% 17.0%, #0000 98%, #000);mask-composite:intersect;
+}
+.mcount{position:absolute;top:-7px;right:-7px;pointer-events:none;text-shadow:none;min-width:26px;height:26px;padding:0 6px;display:grid;place-items:center;border-radius:999px;background:var(--ink);color:var(--bg);font-family:var(--mono);font-size:.8rem;font-weight:600;border:2px solid var(--bg)}
 .mfoot{
   position:sticky;bottom:0;margin:auto -18px 0;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));
   background:var(--bg);border-top:1.5px solid color-mix(in srgb, var(--muted) 40%, transparent);
@@ -604,7 +844,7 @@ input[type=text],input[type=number],select{
   .paysum strong{font-size:1.25rem}
   .paystatus{margin-top:8px;--pp:8px}
   .sheet h3{margin:10px 0 6px}
-  .note{height:46px}
+  .notes{--nh:54px}
   .coins{--cs:.88;gap:8px;row-gap:6px;margin-bottom:12px}
   .mfoot{padding-top:10px}
   .mfoot .ghost{padding:6px 14px}
@@ -623,8 +863,8 @@ input[type=text],input[type=number],select{
   .paysum strong{font-size:1.12rem}
   .paystatus{margin-top:6px;--pp:5px;--bf:1.1rem;--sf:.76rem;padding-left:10px;padding-right:10px;font-size:.9rem}
   .sheet h3{margin:8px 0 4px;font-size:.8rem}
-  .notes{gap:8px}
-  .note{height:40px;font-size:1rem}
+  .notes{gap:8px;--ng:8px;--nh:46px}
+  .note{font-size:1rem}
   .coins{--cs:.78;column-gap:6px;row-gap:4px;margin-bottom:8px}
   .mcount{min-width:22px;height:22px;font-size:.72rem;top:-6px;right:-6px}
   /* footer buttons in a single row with a shorter confirm label */
@@ -633,7 +873,7 @@ input[type=text],input[type=number],select{
   .mfoot .solid{padding:10px 12px;font-size:.95rem}
 }
 @media (max-height:580px){
-  .note{height:36px}
+  .notes{--nh:40px}
   .coins{--cs:.7}
   .sheet h3{margin:6px 0 3px}
 }
@@ -642,7 +882,7 @@ input[type=text],input[type=number],select{
   .sheet{max-width:none}
   .pay-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);column-gap:18px;align-items:start}
   .pay-right h3:first-child{margin-top:0}
-  .note{height:38px}
+  .notes{--nh:42px}
   .coins{--cs:.74}
 }
 
@@ -688,6 +928,11 @@ input[type=text],input[type=number],select{
 }
 .lang[aria-pressed="true"]{opacity:1;filter:none;border-color:var(--ink)}
 .srow .seg{margin:0}
+/* five themes do not fit beside the label on a phone: the switch takes its own full-width line */
+@media (max-width:440px){
+  #themes{display:flex;width:100%}
+  #themes button{flex:1 1 auto;padding:6px 4px;font-size:.82rem}
+}
 @media (prefers-reduced-motion: reduce){
   .snow i,.lights i{animation:none}
   .key,.count.bump{transition:none;animation:none}
@@ -818,6 +1063,7 @@ input[type=text],input[type=number],select{
             <button data-theme-opt="light" data-t="thLight">Light</button>
             <button data-theme-opt="dark" data-t="thDark">Dark</button>
             <button data-theme-opt="xmas" data-t="thXmas">Christmas</button>
+            <button data-theme-opt="mil" data-t="thMil">Military</button>
           </div>
         </div>
         <div class="srow srow-data">
@@ -869,7 +1115,7 @@ input[type=text],input[type=number],select{
     </div>
     </div>
     <div class="mfoot">
-      <button class="ghost" id="payExact" data-t="exact">Exact amount</button>
+      <button class="ghost" id="payExact"><span class="ex" data-t="exact">Exact amount</span><span class="cf" data-t="confirmExact" aria-hidden="true">Confirm</span></button>
       <button class="ghost" id="payClear" data-t-aria="clearGiven" aria-label="Clear"><span class="lf" data-t="clearGiven">Clear</span><span class="ls" aria-hidden="true">↺</span></button>
       <button class="solid" id="payConfirm"></button>
     </div>
@@ -920,10 +1166,10 @@ input[type=text],input[type=number],select{
       each:p=>`${p} each`, items:n=>n===1?"1 item":`${n} items`,
       reset:"Reset", sure:"Sure?", pay:"Pay",
       payTitle:"Payment", due:"Due", given:"Given", notes:"Notes", coins:"Coins",
-      exact:"Exact amount", clearGiven:"Clear", confirmPay:"Complete payment", confirmShort:"Complete", close:"Close",
+      exact:"Exact amount", confirmExact:"Confirm", clearGiven:"Clear", confirmPay:"Complete payment", confirmShort:"Complete", close:"Close",
       tapMoney:"Tap the notes and coins you received.",
       missing:t=>`${t} still missing`, change:"Change", noChange:"Exact, no change due.",
-      giveBack:"Give back:", removeOne:l=>`Remove one ${l}`,
+      giveBack:"Give back:",
       toastPaidChange:(t,c)=>`Paid ${t}. Change ${c}.`, histGiven:(g,c)=>`Given ${g}, change ${c}`,
       cents:v=>`${v}c`,
       history:"History", clearHistory:"Clear history",
@@ -942,7 +1188,7 @@ input[type=text],input[type=number],select{
       colItem:"Item", colQty:"Qty", colRev:"Sales",
       foodLbl:"Food", drinkLbl:"Drinks", otherLbl:"Other",
       noStats:"No paid orders in this period yet.",
-      settings:"Settings", theme:"Theme", thAuto:"Auto", thLight:"Light", thDark:"Dark", thXmas:"Christmas", data:"Data", exportBtn:"Export", importBtn:"Import",
+      settings:"Settings", theme:"Theme", thAuto:"Auto", thLight:"Light", thDark:"Dark", thXmas:"Christmas", thMil:"Military", data:"Data", exportBtn:"Export", importBtn:"Import",
       dataHint:"Export saves the menu and all orders as a JSON file. Import can replace the menu and add orders from such a file.",
       impTitle:"Import", impGo:"Import", cancel:"Cancel",
       impMenuLbl:n=>`Replace the menu with the ${n===1?"1 button":n+" buttons"} from the file`,
@@ -990,10 +1236,10 @@ input[type=text],input[type=number],select{
       each:p=>`je ${p}`, items:n=>n===1?"1 Artikel":`${n} Artikel`,
       reset:"Leeren", sure:"Sicher?", pay:"Bezahlen",
       payTitle:"Bezahlung", due:"Zu zahlen", given:"Gegeben", notes:"Scheine", coins:"Münzen",
-      exact:"Passend", clearGiven:"Zurücksetzen", confirmPay:"Bezahlung abschließen", confirmShort:"Abschließen", close:"Schließen",
+      exact:"Passend", confirmExact:"Bestätigen", clearGiven:"Zurücksetzen", confirmPay:"Bezahlung abschließen", confirmShort:"Abschließen", close:"Schließen",
       tapMoney:"Tippe auf die erhaltenen Scheine und Münzen.",
       missing:t=>`Es fehlen noch ${t}`, change:"Rückgeld", noChange:"Passend, kein Rückgeld.",
-      giveBack:"Herausgeben:", removeOne:l=>`${l} einmal entfernen`,
+      giveBack:"Herausgeben:",
       toastPaidChange:(t,c)=>`${t} bezahlt. Rückgeld ${c}.`, histGiven:(g,c)=>`Gegeben ${g}, Rückgeld ${c}`,
       cents:v=>`${v} ct`,
       history:"Verlauf", clearHistory:"Verlauf löschen",
@@ -1012,7 +1258,7 @@ input[type=text],input[type=number],select{
       colItem:"Artikel", colQty:"Anz.", colRev:"Umsatz",
       foodLbl:"Speisen", drinkLbl:"Getränke", otherLbl:"Sonstiges",
       noStats:"In diesem Zeitraum gibt es noch keine bezahlten Bestellungen.",
-      settings:"Einstellungen", theme:"Design", thAuto:"Auto", thLight:"Hell", thDark:"Dunkel", thXmas:"Weihnachten", data:"Daten", exportBtn:"Exportieren", importBtn:"Importieren",
+      settings:"Einstellungen", theme:"Design", thAuto:"Auto", thLight:"Hell", thDark:"Dunkel", thXmas:"Weihnachten", thMil:"Militär", data:"Daten", exportBtn:"Exportieren", importBtn:"Importieren",
       dataHint:"Exportieren speichert das Menü und alle Bestellungen als JSON-Datei. Beim Importieren kann das Menü ersetzt und Bestellungen können hinzugefügt werden.",
       impTitle:"Importieren", impGo:"Importieren", cancel:"Abbrechen",
       impMenuLbl:n=>`Menü durch die ${n===1?"1 Button":n+" Buttons"} aus der Datei ersetzen`,
@@ -1205,7 +1451,7 @@ input[type=text],input[type=number],select{
   }));
 
   /* ---------- theme ---------- */
-  const THEMES = ["auto", "light", "dark", "xmas"];
+  const THEMES = ["auto", "light", "dark", "xmas", "mil"];
   let theme = load(KEY_THEME, "auto");
   if(!THEMES.includes(theme)) theme = "auto";
   const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
@@ -1215,7 +1461,7 @@ input[type=text],input[type=number],select{
     document.querySelectorAll("[data-theme-opt]").forEach(b => b.setAttribute("aria-pressed", b.dataset.themeOpt === theme));
     const dark = theme === "dark" || (theme === "auto" && mqDark.matches);
     buildLights();
-    document.querySelector('meta[name="theme-color"]').content = theme === "xmas" ? "#1a1420" : dark ? "#1b3325" : "#21412f";
+    document.querySelector('meta[name="theme-color"]').content = theme === "xmas" ? "#1a1420" : theme === "mil" ? "#4f5536" : dark ? "#1b3325" : "#21412f";
   }
   document.querySelectorAll("[data-theme-opt]").forEach(b => b.addEventListener("click", () => {
     theme = b.dataset.themeOpt;
@@ -1357,6 +1603,8 @@ input[type=text],input[type=number],select{
     $("tabBadge").hidden = count === 0;
     $("tabBadge").textContent = count;
     $("reset").disabled = $("reset2").disabled = $("paid").disabled = $("paid2").disabled = count === 0;
+    // once the order is booked and cleared, let the stamp be seen for a moment, then the field is blank again
+    if(count === 0) setTimeout(() => { if(!orderLines().length) unstamp(); }, 700);
     $("paid").textContent = $("paid2").textContent = count && total < 0 ? T("payOut") : count && total === 0 ? T("confirmShort") : T("pay");
     $("stamp").textContent = new Date().toLocaleString(lang === "de" ? "de-DE" : undefined, {dateStyle:"medium", timeStyle:"short"});
   }
@@ -1820,7 +2068,7 @@ input[type=text],input[type=number],select{
     const key = e.target.closest(".key");
     if(key){
       if(editing) startEdit(baseId(key.dataset.id));
-      else add(key.dataset.id, 1);
+      else { popLid(key); add(key.dataset.id, 1); }
       return;
     }
     const minus = e.target.closest("[data-minus]");
@@ -1937,6 +2185,10 @@ input[type=text],input[type=number],select{
       $("payConfirm").dataset.lang = lang;
     }
     $("payClear").disabled = !exact && g === 0;
+    // once Exact amount is tapped it turns into a Confirm button, so a second tap on the same spot finishes
+    $("payExact").classList.toggle("go", exact);
+    $("payExact").querySelector(".ex").setAttribute("aria-hidden", exact);
+    $("payExact").querySelector(".cf").setAttribute("aria-hidden", !exact);
   }
   function startPay(){
     if(!orderLines().length) return;
@@ -1958,21 +2210,23 @@ input[type=text],input[type=number],select{
   }
   function closePay(){
     $("payModal").hidden = true;
+    unstamp();
     document.body.style.overflow = "";
     if(lastFocus && lastFocus.focus) lastFocus.focus({preventScroll:true});
   }
   $("paid").addEventListener("click", startPay);
   $("paid2").addEventListener("click", startPay);
+  // the Pay field gets stamped the moment a press starts (the military theme draws the stamp; other
+  // themes ignore the class). A press that slides off lifts it again; closing the payment clears it.
+  function unstamp(){ document.querySelectorAll(".paid.stamped").forEach(b => b.classList.remove("stamped")); }
+  for(const b of [$("paid"), $("paid2")]){
+    b.addEventListener("pointerdown", () => { if(!b.disabled){ b.classList.remove("stamped"); void b.offsetWidth; b.classList.add("stamped"); } });
+    b.addEventListener("pointercancel", unstamp);
+    b.addEventListener("pointerleave", e => { if(e.buttons && $("payModal").hidden) unstamp(); });
+  }
   $("payClose").addEventListener("click", closePay);
   $("payModal").addEventListener("click", e => {
     if(e.target === $("payModal")) { closePay(); return; }
-    const badge = e.target.closest(".mcount");
-    if(badge){
-      const v = Number(badge.parentElement.dataset.money);
-      if(given[v] > 1) given[v]--; else delete given[v];
-      renderPay();
-      return;
-    }
     const m = e.target.closest("[data-money]");
     if(m){
       if(exact){ exact = false; given = {}; }
@@ -1983,7 +2237,10 @@ input[type=text],input[type=number],select{
       return;
     }
   });
-  $("payExact").addEventListener("click", () => { exact = true; given = {}; renderPay(); });
+  $("payExact").addEventListener("click", () => {
+    if(exact){ $("payConfirm").click(); return; }
+    exact = true; given = {}; renderPay();
+  });
   $("payClear").addEventListener("click", () => { exact = false; given = {}; renderPay(); });
   $("payConfirm").addEventListener("click", () => {
     const g = givenSum();
@@ -2143,7 +2400,144 @@ input[type=text],input[type=number],select{
       $(id).setAttribute("aria-hidden", hide ? "true" : "false");
     });
   }
-  document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => goTab(Number(b.dataset.tab))));
+  // military theme: a tapped tab turns the page instead of sliding (see .page-turn)
+  const PANEL_IDS = ["pMenu", "pOrder", "pMore"], TURN_MS = 650;
+  let turning = null;
+  function sheetCopy(k){
+    const src = $(PANEL_IDS[k]), app = $("app");
+    const w = document.createElement("div");
+    w.className = "page-turn";
+    w.setAttribute("aria-hidden", "true");
+    w.inert = true;
+    const c = src.cloneNode(true);
+    [c, ...c.querySelectorAll("[id]")].forEach(n => n.removeAttribute("id"));
+    w.innerHTML = '<div class="pt-lay"><div class="pt-sheet"></div></div><div class="pt-lay flap"><div class="pt-sheet"></div></div>';
+    const [sheet, flap] = w.querySelectorAll(".pt-sheet");
+    sheet.appendChild(c);
+    app.appendChild(w);
+    c.scrollTop = src.scrollTop;
+    // the fold line stands square to the diagonal from the lower left corner to the top right one,
+    // t px along it: the part of the sheet before it is mirrored over it
+    const W = app.clientWidth, H = app.clientHeight, D = Math.hypot(W, H), ux = W / D, uy = -H / D;
+    const ang = Math.atan2(W, H) * 180 / Math.PI; // a CSS gradient at this angle runs from the lower left corner along the diagonal
+    const rect = [[0,0],[W,0],[W,H],[0,H]];
+    const cut = (pts, side) => { // keep the part of the polygon where side() >= 0
+      const out = [];
+      pts.forEach((p, n) => {
+        const q = pts[(n + 1) % pts.length], a = side(p), b = side(q);
+        if(a >= 0) out.push(p);
+        if((a < 0) !== (b < 0)){ const f = a / (a - b); out.push([p[0] + (q[0]-p[0])*f, p[1] + (q[1]-p[1])*f]); }
+      });
+      return out;
+    };
+    const poly = pts => pts.length < 3 ? "polygon(0 0,0 0,0 0)" : "polygon(" + pts.map(p => `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`).join(",") + ")";
+    function set(t){
+      const fx = t * ux, fy = H + t * uy, d = p => (p[0]-fx)*ux + (p[1]-fy)*uy;
+      sheet.style.clipPath = poly(cut(rect, d));
+      flap.style.clipPath = poly(cut(rect, p => -d(p)).map(p => { const k = 2 * d(p); return [p[0] - k*ux, p[1] - k*uy]; }));
+      // the back of the paper: shaded in the crease, catching the light just past it
+      const r = Math.min(26, t * .25), g = Math.min(90, t * .6);
+      flap.style.background = `linear-gradient(${ang}deg, rgba(60,45,15,.4) ${t}px, rgba(255,248,225,.45) ${t + r}px, rgba(255,248,225,0) ${t + g}px, rgba(60,45,15,.12) ${2*t}px), var(--fibre) 0 0/240px 240px, color-mix(in srgb, var(--bg) 90%, #6b5a30)`;
+    }
+    return {w, set, D};
+  }
+  function turnTo(i){
+    const from = tab, to = Math.max(0, Math.min(2, i));
+    if(turning){ cancelAnimationFrame(turning.raf); turning.done(); turning = null; } // a quick second tap cuts the last turn short
+    const turn = to !== from && mqPhone.matches && !mqReduce.matches && document.documentElement.dataset.theme === "mil";
+    if(!turn){ goTab(to); return; }
+    const top = sheetCopy(from);
+    goTab(to, true);
+    const t0 = performance.now();
+    const ease = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
+    turning = {done: () => top.w.remove()};
+    const step = now => {
+      const x = Math.min(1, (now - t0) / TURN_MS);
+      top.set(ease(x) * top.D * 1.02);
+      if(x < 1) turning.raf = requestAnimationFrame(step);
+      else { turning.done(); turning = null; }
+    };
+    top.set(0);
+    turning.raf = requestAnimationFrame(step);
+  }
+  // military theme: a tapped tin has its lid pulled off by the latch. A copy of the key is peeled back from
+  // the latch corner with the same fold as the page turn, then flies off screen fading; the key below has
+  // a fresh, identical lid. The copy lives in <body>, above everything, so its look is copied over as
+  // inline styles (the rim and the latch are pseudo-elements: they become spans).
+  const LID_MS = 620;
+  function inlineCopy(src, pseudo){
+    const cs = getComputedStyle(src, pseudo), el = document.createElement(pseudo ? "span" : src.tagName === "BUTTON" ? "div" : "span");
+    for(let n = 0; n < cs.length; n++) el.style.setProperty(cs[n], cs.getPropertyValue(cs[n]));
+    el.style.transition = "none"; el.style.animation = "none"; el.style.pointerEvents = "none";
+    return el;
+  }
+  function deepCopy(src){
+    const el = inlineCopy(src);
+    const hasPseudo = p => { const c = getComputedStyle(src, p).content; return c && c !== "none" && c !== "normal"; };
+    if(hasPseudo("::before")) el.appendChild(inlineCopy(src, "::before"));
+    src.childNodes.forEach(n => el.appendChild(n.nodeType === 1 ? deepCopy(n) : n.cloneNode()));
+    if(hasPseudo("::after")) el.appendChild(inlineCopy(src, "::after"));
+    return el;
+  }
+  function popLid(key){
+    if(mqReduce.matches || document.documentElement.dataset.theme !== "mil") return;
+    const r = key.getBoundingClientRect(), W = r.width, H = r.height;
+    if(!W || !H) return;
+    // the latch sits in the top right corner, or the bottom right one on compact keys
+    const la = getComputedStyle(key, "::after");
+    const cy = parseFloat(la.top) + parseFloat(la.height) / 2 < H / 2 ? 0 : H;
+    const D = Math.hypot(W, H), ux = -W / D, uy = (H - 2 * cy) / D; // from the latch corner across to the opposite one
+    const wrap = document.createElement("div");
+    wrap.setAttribute("aria-hidden", "true");
+    wrap.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${W}px;height:${H}px;z-index:60;pointer-events:none;` +
+      "filter:drop-shadow(-2px 4px 5px rgba(0,0,0,.35));will-change:transform,opacity";
+    const lid = deepCopy(key);
+    lid.style.position = "absolute"; lid.style.inset = "0"; lid.style.margin = "0"; lid.style.transform = "none";
+    lid.style.boxShadow = "inset 0 1px 2px rgba(0,0,0,.3)"; // the lid comes away without the can side under it
+    const flap = document.createElement("div");
+    flap.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;border-radius:${getComputedStyle(key).borderRadius};transform-origin:0 0`;
+    wrap.append(lid, flap);
+    document.body.appendChild(wrap);
+    const rect = [[0,0],[W,0],[W,H],[0,H]];
+    const cut = (pts, side) => {
+      const out = [];
+      pts.forEach((p, n) => {
+        const q = pts[(n + 1) % pts.length], a = side(p), b = side(q);
+        if(a >= 0) out.push(p);
+        if((a < 0) !== (b < 0)){ const f = a / (a - b); out.push([p[0] + (q[0]-p[0])*f, p[1] + (q[1]-p[1])*f]); }
+      });
+      return out;
+    };
+    const poly = pts => pts.length < 3 ? "polygon(0 0,0 0,0 0)" : "polygon(" + pts.map(p => `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`).join(",") + ")";
+    // the underside of the lid: bare tinplate, dark in the crease and bright just past it. The gradient runs
+    // toward the latch corner, in the flap's own (unreflected) coordinates
+    const ang = Math.atan2(-ux, uy) * 180 / Math.PI, L = Math.abs(W * ux) + Math.abs(H * uy);
+    function set(t){
+      const fx = W + t * ux, fy = cy + t * uy, d = p => (p[0]-fx)*ux + (p[1]-fy)*uy;
+      lid.style.clipPath = poly(cut(rect, d));
+      flap.style.clipPath = poly(cut(rect, p => -d(p)));
+      const k = 2 * (fx * ux + fy * uy); // reflection over the fold line
+      flap.style.transform = `matrix(${1 - 2*ux*ux},${-2*ux*uy},${-2*ux*uy},${1 - 2*uy*uy},${k*ux},${k*uy})`;
+      const s0 = -((fx - W/2) * ux + (fy - H/2) * uy) + L / 2;
+      flap.style.background = `linear-gradient(${ang}deg, #5f666b ${s0}px, #f4f6f7 ${s0 + Math.min(8, t*.2)}px, #b9bfc3 ${s0 + t*.5}px, #8e959a ${s0 + t}px)`;
+    }
+    // where it flies: on along the pull, from the latch across the lid and out of the nearest screen edge that way
+    const vh = window.innerHeight;
+    const away = Math.min(ux < 0 ? (r.right + 40) / -ux : Infinity, uy > 0 ? (vh - r.top + 40) / uy : uy < 0 ? (r.bottom + 40) / -uy : Infinity);
+    const fx = ux * away, fy = uy * away, spin = uy > 0 ? -25 : 25; // turning the way the latch leads
+    const ease = x => x * x * (3 - 2 * x), t0 = performance.now();
+    set(0);
+    const step = now => {
+      const x = Math.min(1, (now - t0) / LID_MS);
+      set(D * (.15 + .5 * ease(Math.min(1, x / .55))) * Math.min(1, x / .08)); // peel back from the latch…
+      const f = Math.max(0, (x - .35) / .65), fe = f * f;                            // …then off it goes
+      wrap.style.transform = `translate(${fx * fe}px,${fy * fe}px) rotate(${spin * fe}deg) scale(${1 + .12 * Math.sin(Math.PI * Math.min(1, x * 1.4))})`;
+      wrap.style.opacity = String(1 - f * f * .9 - (x === 1 ? .1 : 0));
+      if(x < 1) requestAnimationFrame(step); else wrap.remove();
+    };
+    requestAnimationFrame(step);
+  }
+  document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => turnTo(Number(b.dataset.tab))));
 
   // Swipe: only clearly horizontal drags count, and never from the screen edges
   // (those belong to the browser's back/forward gestures). Taps are untouched.
