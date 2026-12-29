@@ -1,0 +1,19 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "postUpdateOptions": ["gomodTidy"],
+  "packageRules": [
+    {
+      "description": "kro playground: kro decides the cel-go and Kubernetes versions, so the playground evaluates exactly like the kro release. Only kro itself is bumped; its dependencies follow via go mod tidy.",
+      "matchFileNames": ["kro/wasm/go.mod"],
+      "matchManagers": ["gomod"],
+      "matchPackageNames": ["!github.com/kubernetes-sigs/kro", "!go", "!toolchain"],
+      "enabled": false
+    },
+    {
+      "matchFileNames": ["kro/wasm/go.mod"],
+      "matchPackageNames": ["github.com/kubernetes-sigs/kro"],
+      "commitMessageTopic": "kro (CEL playground)"
+    }
+  ]
+}

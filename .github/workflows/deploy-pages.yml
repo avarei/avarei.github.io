@@ -32,11 +32,25 @@ jobs:
           npm ci
           npm run build
 
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: kro/wasm/go.mod
+          cache-dependency-path: kro/wasm/go.sum
+
+      - name: Build kro CEL engine (WebAssembly)
+        working-directory: kro/wasm
+        env:
+          GOOS: js
+          GOARCH: wasm
+        run: |
+          go build -trimpath -ldflags="-s -w" -o ../kro.wasm .
+          cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" ../wasm_exec.js
+
       - name: Assemble site
         run: |
           mkdir -p _site
           # Static sibling sites served as-is at the repo root.
-          rsync -a --exclude='.git' --exclude='.github' --exclude='callo' --exclude='_site' ./ _site/
+          rsync -a --exclude='.git' --exclude='.github' --exclude='callo' --exclude='_site' --exclude='/kro/wasm/' ./ _site/
           # Built PWA served at /callo/.
           rm -rf _site/callo
           mkdir -p _site/callo
