@@ -1,0 +1,82 @@
+name: CI
+
+# Checks every pull request, Renovate's included, with the same builds the
+# Pages deploy runs, so a dependency bump that breaks the site fails here
+# instead of on main. No path filters: every job always runs, so all of them
+# can be required checks (and gate Renovate automerge) without a skipped job
+# leaving a PR waiting forever.
+
+on:
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  callo:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: callo
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: callo/package-lock.json
+
+      # npm ci fails if package.json and package-lock.json disagree.
+      - run: npm ci
+      - run: npm run lint
+      # tsc -b && vite build
+      - run: npm run build
+
+  kro:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: kro/wasm
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: kro/wasm/go.mod
+          cache-dependency-path: kro/wasm/go.sum
+
+      # Renovate runs go mod tidy after a bump (postUpdateOptions); this
+      # catches a go.mod/go.sum it left untidy, or one edited by hand.
+      - name: go mod tidy
+        run: go mod tidy -diff
+
+      # The engines only build for js/wasm, the sim package and gendocs build
+      # natively: vet both ways.
+      - name: go vet
+        run: |
+          go vet ./...
+          GOOS=js GOARCH=wasm go vet ./...
+
+      - name: go test
+        run: go test ./...
+
+      # Also regenerates kro_docs.json from the kro source, so an API change
+      # in a kro release breaks the build here.
+      - name: Build kro engines (WebAssembly)
+        run: ./build.sh
+
+  workflows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Catches mistakes in workflow files, e.g. after Renovate bumps an action.
+      - uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color
