@@ -57,6 +57,12 @@ jobs:
       - name: go mod tidy
         run: go mod tidy -diff
 
+      # The CEL engine embeds kro_docs.json, which is generated from the kro
+      # source (gitignored), so it has to exist before the engine is vetted.
+      # This also fails the PR if a kro release changes what gendocs reads.
+      - name: Generate kro CEL docs
+        run: go run ./gendocs -o kro_docs.json
+
       # The engines only build for js/wasm, the sim package and gendocs build
       # natively: vet both ways.
       - name: go vet
