@@ -113,20 +113,29 @@ func main() {
 	fmt.Printf("gendocs: kro %s, %d libraries, %d functions -> %s\n", version, len(groups), n, *out)
 }
 
-// kroDir locates the kro module the playground is built against.
+// kroDir locates the kro module the playground is built against: the version
+// go.mod selects, downloaded into the module cache if it is not there yet.
+// (go list -m leaves .Dir empty for a module that is not in the cache, as on
+// a fresh CI runner, because building gendocs itself does not need kro.)
 func kroDir() (dir, version string) {
-	cmd := exec.Command("go", "list", "-m", "-f", "{{.Dir}} {{.Version}}", kroModule)
+	cmd := exec.Command("go", "mod", "download", "-json", kroModule)
 	cmd.Env = append(os.Environ(), "GOOS=", "GOARCH=")
 	cmd.Stderr = os.Stderr
 	b, err := cmd.Output()
+	var m struct{ Dir, Version, Error string }
+	if jerr := json.Unmarshal(b, &m); jerr != nil && err == nil {
+		err = jerr
+	}
+	if m.Error != "" {
+		log.Fatalf("go mod download %s: %s", kroModule, m.Error)
+	}
 	if err != nil {
-		log.Fatalf("go list -m %s: %v (run go mod download first)", kroModule, err)
+		log.Fatalf("go mod download %s: %v", kroModule, err)
 	}
-	f := strings.Fields(string(b))
-	if len(f) != 2 || f[0] == "" {
-		log.Fatalf("unexpected go list output %q", b)
+	if m.Dir == "" || m.Version == "" {
+		log.Fatalf("go mod download %s: no directory or version in %q", kroModule, b)
 	}
-	return f[0], f[1]
+	return m.Dir, m.Version
 }
 
 func returnsEnvOption(fd *ast.FuncDecl) bool {
