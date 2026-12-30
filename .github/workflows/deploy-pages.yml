@@ -39,11 +39,10 @@ jobs:
 
       - name: Build kro CEL engine (WebAssembly)
         working-directory: kro/wasm
-        env:
-          GOOS: js
-          GOARCH: wasm
         run: |
-          go build -trimpath -ldflags="-s -w" -o ../kro.wasm .
+          # docs for kro's CEL libraries, generated from the kro source in go.mod
+          go run ./gendocs -o kro_docs.json
+          GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o ../kro.wasm .
           cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" ../wasm_exec.js
 
       - name: Assemble site

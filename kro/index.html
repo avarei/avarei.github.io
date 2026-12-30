@@ -186,7 +186,14 @@ kbd{font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-r
 .fn:first-of-type{border-top:0}
 .fn-name{font:700 13.5px var(--mono);color:var(--t-fn)}
 .fn-sig{font:12px/1.5 var(--mono);color:var(--muted);word-break:break-word}
-.fn-doc{font-size:13.5px;margin:4px 0 6px;color:var(--ink)}
+.fn-doc{font-size:13.5px;margin:4px 0 6px;color:var(--ink);white-space:pre-line}
+.fn-name.as-link{all:unset;cursor:pointer;font:700 13.5px var(--mono);color:var(--t-fn)}
+.fn-name.as-link:hover{text-decoration:underline}
+.fn-note{color:var(--muted)}
+.ref-group .src{float:right;text-transform:none;letter-spacing:0;font-weight:500;font-family:var(--mono);color:var(--dim);text-decoration:none}
+.ref-group .src:hover{color:var(--accent)}
+.ref-intro{padding:2px 14px 6px;color:var(--muted);font-size:13px}
+.ref-foot{padding:14px;color:var(--dim);font-size:12px}
 .fn-ex{
   display:block;width:100%;text-align:left;
   font:12.5px/1.5 var(--mono);color:var(--ink);background:var(--bg);
@@ -316,7 +323,16 @@ const DEFAULT_VARS = {
       version: "1.4.2",
       env: { LOG_LEVEL: "info", REGION: "eu-west-1" },
       ingress: { enabled: true, host: "shop.example.com" },
-      config: "{\"featureFlags\":{\"beta\":true}}"
+      autoscaling: { enabled: false },
+      scaling: { minReplicas: 2, maxReplicas: 10 },
+      policy: "Retain",
+      data: "hello world",
+      config: "{\"enabled\":true,\"featureFlags\":{\"beta\":true}}"
+    },
+    status: {
+      conditions: [
+        { type: "ResourcesReady", status: "True", reason: "AllResourcesReady", message: "" }
+      ]
     }
   },
   deployment: {
@@ -353,68 +369,6 @@ const EXAMPLES = [
   ["CIDR contains IP", "${cidr(\"10.0.0.0/16\").containsIP(ip(\"10.0.42.7\"))}", "field"],
 ];
 
-/* kro's own libraries (pkg/cel/library), documented from their source. */
-const KRO_DOCS = [
-  { group: "random", items: [
-    { name: "random.seededString", sig: "random.seededString(length: int, seed: string) -> string",
-      doc: "Deterministic alphanumeric string. Same length and seed always give the same string.",
-      ex: ["random.seededString(10, schema.metadata.uid)"] },
-    { name: "random.seededInt", sig: "random.seededInt(min: int, max: int, seed: string) -> int",
-      doc: "Deterministic integer in [min, max). Same arguments always give the same integer.",
-      ex: ["random.seededInt(30000, 32768, schema.metadata.uid)"] },
-  ]},
-  { group: "maps", items: [
-    { name: "merge", sig: "map(string, T).merge(map(string, T)) -> map(string, T)",
-      doc: "Shallow merge. Keys of the argument overwrite keys of the receiver; value types must match.",
-      ex: ["{'a': 1}.merge({'a': 2, 'b': 2})", "schema.metadata.labels.merge({'app': schema.metadata.name})"] },
-    { name: "deepMerge", sig: "dyn.deepMerge(dyn) -> dyn",
-      doc: "Recursive merge: nested maps are merged, lists and scalars are replaced. Accepts dyn values.",
-      ex: ["{'a': {'x': 1}}.deepMerge({'a': {'y': 2}})"] },
-  ]},
-  { group: "json", items: [
-    { name: "json.unmarshal", sig: "json.unmarshal(string) -> dyn",
-      doc: "Parses a JSON string into a map, list, string, int, double, bool or null.",
-      ex: ["json.unmarshal('{\"name\": \"test\"}').name", "json.unmarshal(schema.spec.config).featureFlags"] },
-    { name: "json.marshal", sig: "json.marshal(dyn) -> string",
-      doc: "Encodes any CEL value as a JSON string.",
-      ex: ["json.marshal({'name': 'test', 'count': 42})", "json.marshal(schema.spec.env)"] },
-  ]},
-  { group: "hash", items: [
-    { name: "hash.fnv64a", sig: "hash.fnv64a(string) -> bytes",
-      doc: "FNV-1a 64-bit hash (8 bytes). kro's recommended hash for checksums, ids and cache keys. Encode the bytes before using them in a field.",
-      ex: ["base64.encode(hash.fnv64a('hello world'))"] },
-    { name: "hash.sha256", sig: "hash.sha256(string) -> bytes",
-      doc: "SHA-256 (32 bytes). Kept for compatibility; prefer hash.fnv64a.",
-      ex: ["base64.encode(hash.sha256('hello world'))"] },
-    { name: "hash.md5", sig: "hash.md5(string) -> bytes",
-      doc: "MD5 (16 bytes). Kept for compatibility; prefer hash.fnv64a.",
-      ex: ["base64.encode(hash.md5('hello world'))"] },
-  ]},
-  { group: "lists", items: [
-    { name: "lists.setAtIndex", sig: "lists.setAtIndex(list(T), int, T) -> list(T)",
-      doc: "New list with the element at index replaced. Index must be in [0, size).",
-      ex: ["lists.setAtIndex([1, 2, 3], 1, 99)"] },
-    { name: "lists.insertAtIndex", sig: "lists.insertAtIndex(list(T), int, T) -> list(T)",
-      doc: "New list with the value inserted before index. Index may equal size to append.",
-      ex: ["lists.insertAtIndex([1, 2, 3], 3, 99)"] },
-    { name: "lists.removeAtIndex", sig: "lists.removeAtIndex(list(T), int) -> list(T)",
-      doc: "New list with the element at index removed. Index must be in [0, size).",
-      ex: ["lists.removeAtIndex([1, 2, 3], 0)"] },
-  ]},
-  { group: "omit", items: [
-    { name: "omit", sig: "omit() -> dyn",
-      doc: "Removes the containing field (or list element) from the rendered resource. Only in standalone ${…} template fields, not in includeWhen, readyWhen, forEach or string templates. Alpha: needs the CELOmitFunction feature gate, which this playground turns on.",
-      ex: ["${schema.spec.ingress.enabled ? schema.spec.ingress.host : omit()}"] },
-  ]},
-  { group: "runtime (status conditions)", items: [
-    { name: "runtime.newCondition", sig: "runtime.newCondition({type, status, reason, message}) -> kro.run.Condition",
-      doc: "Builds a custom status condition. Keys are bare identifiers; type and status are required, status must be True, False or Unknown. Only allowed in the schema's status.conditions.",
-      ex: ["runtime.newCondition({type: 'Ready', status: 'True', reason: 'AllGood', message: ''})"] },
-    { name: "runtime.condition", sig: "runtime.condition(obj: dyn, type: string) -> kro.run.Condition",
-      doc: "Looks up a condition by type in obj.status.conditions. Returns an empty Condition when none matches.",
-      ex: ["runtime.condition(deployment, 'Available').status == 'True'", "runtime.condition(deployment, 'Missing')"] },
-  ]},
-];
 
 /* ---------------- highlighting ---------------- */
 const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
@@ -660,34 +614,48 @@ $("#fmt").onclick = () => {
 
 /* ---------------- function reference ---------------- */
 let allFunctions = null, tab = "kro";
-const KRO_NAMES = new Set(KRO_DOCS.flatMap((g) => g.items.map((i) => i.name.replace(/^runtime\./, ""))));
+// kro's own libraries come from the engine: their docs are generated from
+// kro's pkg/cel/library source at build time, for the kro version it embeds.
+const kroGroups = () => (allFunctions && allFunctions.kro && allFunctions.kro.groups) || [];
+const kroNames = () => new Set(kroGroups().flatMap((g) => g.functions.map((f) => f.name)));
+const prettySig = (s) => s.replace(/\bkro\.run\.Runtime\./g, "runtime.");
+const attr = (s) => esc(s).replace(/"/g, "&quot;");
 
 function renderRef() {
   const q = $("#refSearch").value.trim().toLowerCase();
   const list = $("#refList");
   const match = (...s) => !q || s.some((x) => x && x.toLowerCase().includes(q));
   let html = "";
-  if (tab === "kro") {
-    for (const g of KRO_DOCS) {
-      const items = g.items.filter((i) => match(i.name, i.sig, i.doc));
-      if (!items.length) continue;
-      html += `<div class="ref-group">${esc(g.group)}</div>`;
-      for (const i of items) {
-        html += `<div class="fn"><div class="fn-name">${esc(i.name)}</div><div class="fn-sig">${esc(i.sig)}</div>` +
-          `<div class="fn-doc">${esc(i.doc)}</div>` +
-          i.ex.map((x) => `<button class="fn-ex" data-ex="${esc(x).replace(/"/g, "&quot;")}" title="Try this">${esc(x)}</button>`).join("") +
+  if (!allFunctions) {
+    html = `<div class="ref-empty">Loading the function list from the engine…</div>`;
+  } else if (tab === "kro") {
+    const overloads = new Map(allFunctions.functions.map((f) => [f.name, f.overloads.map((o) => prettySig(o.signature))]));
+    for (const g of kroGroups()) {
+      const fns = g.functions.filter((f) => match(f.display, ...(f.doc || []), ...(f.sigs || []), ...(f.examples || [])));
+      if (!fns.length) continue;
+      html += `<div class="ref-group">${esc(g.name)} <a class="src" href="${attr(g.url)}" target="_blank" rel="noopener" title="Source of the ${attr(g.name)} library">${esc(g.file)} ↗</a></div>`;
+      if (g.intro && !q) html += `<div class="ref-intro">${esc(g.intro.join(" "))}</div>`;
+      for (const f of fns) {
+        const sigs = f.sigs && f.sigs.length ? f.sigs : overloads.get(f.name) || [];
+        html += `<div class="fn"><button class="fn-name as-link" data-ins="${attr(f.display)}" title="Insert at cursor">${esc(f.display)}</button>` +
+          sigs.map((x) => `<div class="fn-sig">${esc(x)}</div>`).join("") +
+          (f.doc || []).map((d) => `<div class="fn-doc">${esc(d)}</div>`).join("") +
+          (f.examples || []).map((x) => {
+            const [code, note] = x.split(/\s+\/\/\s*/, 2);
+            return `<button class="fn-ex" data-ex="${attr(code)}" title="Try this">${esc(code)}${note ? `<span class="fn-note"> → ${esc(note)}</span>` : ""}</button>`;
+          }).join("") +
           `</div>`;
       }
     }
-    if (!html) html = `<div class="ref-empty">No kro function matches. Try the All tab.</div>`;
-  } else if (!allFunctions) {
-    html = `<div class="ref-empty">Loading the function list from the engine…</div>`;
+    if (!html) html = q ? `<div class="ref-empty">No kro function matches. Try the All tab.</div>` : `<div class="ref-empty">This engine build has no kro docs.</div>`;
+    else html += `<div class="ref-foot">Generated from kro ${esc((allFunctions.kro && allFunctions.kro.version) || "")} source comments.</div>`;
   } else {
+    const KRO_NAMES = kroNames();
     const fns = allFunctions.functions.filter((f) => /^[A-Za-z]/.test(f.name));
     const own = fns.filter((f) => KRO_NAMES.has(f.name) && match(f.name, ...f.overloads.map((o) => o.signature)));
     const rest = fns.filter((f) => !KRO_NAMES.has(f.name) && match(f.name, ...f.overloads.map((o) => o.signature)));
-    const block = (f) => `<div class="fn"><button class="fn-name" style="all:unset;cursor:pointer;font:700 13.5px var(--mono);color:var(--t-fn)" data-ins="${esc(f.name)}" title="Insert at cursor">${esc(f.name)}</button>` +
-      f.overloads.map((o) => `<div class="fn-sig">${esc(o.signature)}</div>`).join("") + `</div>`;
+    const block = (f) => `<div class="fn"><button class="fn-name as-link" data-ins="${attr(f.name)}" title="Insert at cursor">${esc(f.name)}</button>` +
+      f.overloads.map((o) => `<div class="fn-sig">${esc(prettySig(o.signature))}</div>`).join("") + `</div>`;
     if (own.length) html += `<div class="ref-group">kro libraries</div>` + own.map(block).join("");
     if (rest.length) html += `<div class="ref-group">CEL, CEL extensions &amp; Kubernetes (${rest.length})</div>` + rest.map(block).join("");
     const macros = allFunctions.macros.filter((m) => match(m));

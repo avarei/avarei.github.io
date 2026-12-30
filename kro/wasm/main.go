@@ -14,6 +14,7 @@
 package main
 
 import (
+	_ "embed"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -35,6 +36,14 @@ import (
 	"github.com/kubernetes-sigs/kro/pkg/cel/sentinels"
 	"github.com/kubernetes-sigs/kro/pkg/features"
 )
+
+// kroDocs documents kro's own CEL libraries. It is generated from the kro
+// module's source by ./gendocs (see go:generate below), so it follows the kro
+// version in go.mod.
+//
+//go:generate go run ./gendocs -o kro_docs.json
+//go:embed kro_docs.json
+var kroDocs []byte
 
 type result struct {
 	OK bool `json:"ok"`
@@ -365,7 +374,7 @@ func listFunctions() string {
 	}
 	slices.Sort(macros)
 	macros = slices.Compact(macros)
-	return toJSON(map[string]any{"functions": fns, "macros": macros})
+	return toJSON(map[string]any{"functions": fns, "macros": macros, "kro": json.RawMessage(kroDocs)})
 }
 
 func moduleVersions() string {
