@@ -1,2 +1,7 @@
+# built by wasm/build.sh
+engine.json
+kro.*.wasm
+kro-graph.*.wasm
 kro.wasm
-wasm_exec.js
+kro-graph.wasm
+wasm_exec*.js

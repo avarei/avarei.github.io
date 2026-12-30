@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>kro CEL Playground</title>
-<meta name="description" content="Evaluate CEL expressions in your browser with kro's exact CEL environment: cel-go, the Kubernetes CEL libraries and kro's own functions.">
+<meta name="description" content="Evaluate CEL expressions with kro's exact CEL environment, and render ResourceGraphDefinitions and Graphs the way kro's controller would, in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -204,6 +204,76 @@ kbd{font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-r
 .fn-ex::before{content:"▶ ";color:var(--accent);font-size:10px}
 .ref-empty{padding:16px 14px;color:var(--muted)}
 
+/* ---------- modes ---------- */
+.modes{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.modes button{border:0;background:transparent;color:var(--muted);padding:5px 12px;border-radius:7px}
+.modes button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+[hidden]{display:none !important}
+.status.warn{color:var(--warn)}
+
+/* ---------- graph mode ---------- */
+main.graph-main{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+@media (max-width:980px){main.graph-main{grid-template-columns:1fr}}
+#docsEditor{font-size:13px;line-height:1.55}
+#docsEditor textarea{min-height:min(72vh,760px);height:min(72vh,760px);resize:vertical;overflow:auto}
+#docsEditor pre{overflow:hidden}
+.y-key{color:var(--t-key)}
+.toolbar select{padding:5px 8px}
+#graphOut{min-height:300px}
+#graphOut .tabs{margin-left:auto}
+.g-body{padding:14px 16px 18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.g-summary{font-size:14px;color:var(--muted)}
+.g-summary b{color:var(--ink);font-weight:700}
+.dag-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:6px}
+.dag-wrap svg{display:block;margin:0 auto}
+.dag .edge{fill:none;stroke:var(--dim);stroke-width:1.4}
+.dag .edge.soft{stroke-dasharray:4 4}
+.dag .edge.hot{stroke:var(--accent);stroke-width:2}
+.dag marker path{fill:var(--dim)}
+.dag marker#arrowHot path{fill:var(--accent)}
+.dn{cursor:pointer}
+.dn rect{fill:var(--panel-2);stroke:var(--line);stroke-width:1.2}
+.dn:hover rect{stroke:var(--muted)}
+.dn:focus{outline:none}
+.dn:focus-visible rect,.dn.sel rect{stroke:var(--accent);stroke-width:2.2}
+.dn.syn rect{fill:var(--panel);stroke-dasharray:5 3}
+.dn .dn-id{font:700 12.5px var(--mono);fill:var(--ink)}
+.dn .dn-kind{font:500 11.5px var(--mono);fill:var(--muted)}
+.dn .dot{fill:var(--ok)}
+.dn.s-waiting .dot{fill:var(--warn)}
+.dn.s-blocked .dot,.dn.s-pending .dot{fill:var(--dim)}
+.dn.s-blocked rect,.dn.s-pending rect{stroke-dasharray:4 3}
+.dn.s-ignored{opacity:.45}
+.dn.s-ignored .dot{fill:var(--dim)}
+.dn.s-error rect{stroke:var(--err)}
+.dn.s-error .dot{fill:var(--err)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--ok)}
+.legend i.w{background:var(--warn)} .legend i.b{background:var(--dim)} .legend i.e{background:var(--err)}
+.legend i.d{background:transparent;border:1.5px dashed var(--dim);border-radius:3px;width:14px}
+.node-card{border:1px solid var(--line);border-radius:10px;background:var(--panel-2);min-width:0}
+.nc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line)}
+.nc-id{font:700 14px var(--mono)}
+.badge{font:500 11.5px/1 var(--mono);padding:4px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.badge.st{border-color:currentColor}
+.st.s-applied,.st.s-ready,.st.s-read,.st.s-computed,.st.s-patched{color:var(--ok)}
+.st.s-waiting{color:var(--warn)} .st.s-blocked,.st.s-pending,.st.s-ignored{color:var(--muted)} .st.s-error{color:var(--err)}
+.nc-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.nc-msg{font-size:13.5px;white-space:pre-wrap;word-break:break-word}
+.nc-msg.err{color:var(--err);font-family:var(--mono);font-size:12.5px}
+.nc-expr{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;font-size:12.5px}
+.nc-expr dt{color:var(--muted);font-family:var(--sans)}
+.nc-expr dd{margin:0;font-family:var(--mono);word-break:break-word}
+.yb{border:1px solid var(--line);border-radius:8px;background:var(--bg);min-width:0}
+.yb-head{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;border-bottom:1px solid var(--line);font:500 12px var(--mono);color:var(--muted)}
+.yb-head b{color:var(--ink);font-weight:700}
+.yb-head button{margin-left:auto;padding:3px 9px;font-size:12px}
+.yb pre{margin:0;padding:10px 12px;font:12.5px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto}
+.g-note{font-size:13px;color:var(--muted)}
+.g-note code{color:var(--ink)}
+.g-empty{color:var(--muted);font-size:13.5px}
+
 footer{padding:0 22px 18px;color:var(--dim);font-size:12.5px}
 footer a{color:var(--muted)}
 .toast{
@@ -219,7 +289,11 @@ footer a{color:var(--muted)}
 <header>
   <div class="brand">
     <h1><span class="d">${</span>kro<span class="d">}</span> CEL Playground</h1>
-    <span>runs kro's own CEL environment in your browser</span>
+    <span>runs kro's own engine in your browser</span>
+  </div>
+  <div class="modes" role="group" aria-label="Mode">
+    <button data-mode="cel" aria-pressed="true" title="Evaluate one CEL expression">Expression</button>
+    <button data-mode="graph" aria-pressed="false" title="Render a ResourceGraphDefinition or Graph">Graph</button>
   </div>
   <div class="versions" id="versions"><span class="chip">loading…</span></div>
   <div class="spacer"></div>
@@ -227,7 +301,7 @@ footer a{color:var(--muted)}
   <button id="share" title="Copy a link to this expression and its variables">Copy link</button>
 </header>
 
-<main>
+<main id="celMain">
   <div class="col">
   <section class="panel" id="exprPanel" aria-labelledby="exprTitle">
     <div class="panel-head">
@@ -290,13 +364,330 @@ footer a{color:var(--muted)}
   </aside>
 </main>
 
-<footer>
+<main id="graphMain" class="graph-main" hidden>
+  <section class="panel" id="docsPanel" aria-labelledby="docsTitle">
+    <div class="panel-head">
+      <h2 id="docsTitle">Documents</h2>
+      <span class="hint">An RGD and its instance, or a Graph. Any other document is an object already in the cluster.</span>
+    </div>
+    <div class="editor" id="docsEditor">
+      <pre aria-hidden="true"></pre>
+      <textarea id="docs" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Kubernetes documents as YAML"></textarea>
+    </div>
+    <div class="toolbar">
+      <label id="gTargetWrap" hidden>Render
+        <select id="gTarget" aria-label="RGD or Graph to render"></select>
+      </label>
+      <label id="gInstanceWrap" hidden>Instance
+        <select id="gInstance" aria-label="Instance to render"></select>
+      </label>
+      <label title="kro holds back a resource until everything it depends on passes readyWhen. Turn this off to see the whole graph at once."><input type="checkbox" id="gGate" checked> wait for readyWhen</label>
+      <div class="spacer"></div>
+      <label><input type="checkbox" id="gLive" checked> live</label>
+      <button class="primary" id="gRun">Render <kbd>⌘↵</kbd></button>
+    </div>
+  </section>
+
+  <section class="panel" id="graphOut" aria-labelledby="gOutTitle" aria-live="polite">
+    <div class="panel-head">
+      <h2 id="gOutTitle">Reconcile</h2>
+      <span class="status wait" id="gStatus">loading</span>
+      <div class="meta" id="gMeta"></div>
+    </div>
+    <div class="panel-head" style="padding-top:6px;padding-bottom:6px">
+      <div class="tabs" role="tablist" id="gTabs">
+        <button role="tab" aria-selected="true" data-gtab="graph">Graph</button>
+        <button role="tab" aria-selected="false" data-gtab="resources">Resources</button>
+        <button role="tab" aria-selected="false" data-gtab="instance">Instance</button>
+        <button role="tab" aria-selected="false" data-gtab="crd">CRD</button>
+      </div>
+    </div>
+    <div id="gOut">
+      <div class="loading"><span id="gLoadText">Downloading kro's graph engine…</span><div class="bar"><i></i></div></div>
+    </div>
+  </section>
+</main>
+
+<footer data-mode="graph" hidden>
+  Rendered by <a href="https://github.com/kubernetes-sigs/kro/tree/main/pkg/graphengine">kro's graph engine</a> compiled to WebAssembly: the RGD controller's validation, the API server's defaulting and validation of the instance, then the instance (or Graph) controller's compile and server-side apply, into an in-memory cluster.
+  There is no API server to ask for OpenAPI schemas, so kinds without a CRD in the documents are type checked as <code>dyn</code>. Nothing leaves your browser.
+</footer>
+
+<footer data-mode="cel">
   Evaluated by <a href="https://github.com/kubernetes-sigs/kro/tree/main/pkg/cel">kro's <code>pkg/cel</code></a> compiled to WebAssembly: same libraries, type checker and value conversion as the controller.
   Variables are declared as <code>dyn</code>, as kro does for resources without a schema, so field typos surface at evaluation instead of build time.
   Nothing leaves your browser.
 </footer>
 
 <div class="toast" id="toast" role="status"></div>
+
+<!-- Graph mode examples. Plain-text script blocks, so ${…} needs no escaping. -->
+<script type="text/plain" id="gex-webapp" data-label="WebApp: Deployment, Service, Ingress">
+# A ResourceGraphDefinition: kro turns its schema into a CRD and, for every
+# instance of it, creates the resources below in dependency order.
+apiVersion: kro.run/v1alpha1
+kind: ResourceGraphDefinition
+metadata:
+  name: webapp
+spec:
+  schema:
+    apiVersion: v1alpha1
+    kind: WebApp
+    spec:
+      image: string | default=nginx:1.27
+      replicas: integer | default=2
+      port: integer | default=8080
+      ingress:
+        enabled: boolean | default=false
+        host: string | default=example.com
+    status:
+      availableReplicas: ${deployment.status.availableReplicas}
+      url: ${"https://" + ingress.spec.rules[0].host}
+  resources:
+    - id: deployment
+      readyWhen:
+        - ${deployment.status.availableReplicas == deployment.spec.replicas}
+      template:
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: ${schema.metadata.name}
+        spec:
+          replicas: ${schema.spec.replicas}
+          selector:
+            matchLabels:
+              app: ${schema.metadata.name}
+          template:
+            metadata:
+              labels:
+                app: ${schema.metadata.name}
+            spec:
+              containers:
+                - name: app
+                  image: ${schema.spec.image}
+                  ports:
+                    - containerPort: ${schema.spec.port}
+    - id: service
+      template:
+        apiVersion: v1
+        kind: Service
+        metadata:
+          name: ${deployment.metadata.name}
+        spec:
+          selector: ${deployment.spec.selector.matchLabels}
+          ports:
+            - port: 80
+              targetPort: ${schema.spec.port}
+    - id: ingress
+      includeWhen:
+        - ${schema.spec.ingress.enabled}
+      template:
+        apiVersion: networking.k8s.io/v1
+        kind: Ingress
+        metadata:
+          name: ${service.metadata.name}
+        spec:
+          rules:
+            - host: ${schema.spec.ingress.host}
+              http:
+                paths:
+                  - path: /
+                    pathType: Prefix
+                    backend:
+                      service:
+                        name: ${service.metadata.name}
+                        port:
+                          number: 80
+---
+# An instance of the RGD. Unset fields get the schema's defaults.
+apiVersion: kro.run/v1alpha1
+kind: WebApp
+metadata:
+  name: shop
+  namespace: default
+spec:
+  replicas: 3
+  ingress:
+    enabled: true
+    host: shop.example.com
+---
+# Cluster state: the Deployment as its controller reports it. Without this
+# document the Deployment never becomes ready, so kro holds back the Service
+# and Ingress that depend on it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop
+  namespace: default
+status:
+  availableReplicas: 3
+</script>
+<script type="text/plain" id="gex-foreach" data-label="forEach: one ConfigMap per region">
+# forEach expands one resource into a collection: here, one ConfigMap per
+# region. Every iterator must appear in the name so each object is unique.
+apiVersion: kro.run/v1alpha1
+kind: ResourceGraphDefinition
+metadata:
+  name: regional-config
+spec:
+  schema:
+    apiVersion: v1alpha1
+    kind: RegionalConfig
+    spec:
+      regions: "[]string"
+      logLevel: string | default=info
+    status:
+      configMaps: ${configs.map(c, c.metadata.name)}
+  resources:
+    - id: configs
+      forEach:
+        - region: ${schema.spec.regions}
+      template:
+        apiVersion: v1
+        kind: ConfigMap
+        metadata:
+          name: ${schema.metadata.name + "-" + region}
+        data:
+          region: ${region}
+          logLevel: ${schema.spec.logLevel}
+    - id: summary
+      template:
+        apiVersion: v1
+        kind: ConfigMap
+        metadata:
+          name: ${schema.metadata.name + "-summary"}
+        data:
+          regions: ${configs.map(c, c.data.region).join(",")}
+---
+apiVersion: kro.run/v1alpha1
+kind: RegionalConfig
+metadata:
+  name: shop
+spec:
+  regions: [eu-west-1, us-east-1, ap-south-1]
+</script>
+<script type="text/plain" id="gex-externalref" data-label="externalRef: read an existing object">
+# externalRef reads an object kro does not manage. Its live state comes from
+# the cluster: here, the ConfigMap in the last document.
+apiVersion: kro.run/v1alpha1
+kind: ResourceGraphDefinition
+metadata:
+  name: tenant
+spec:
+  schema:
+    apiVersion: v1alpha1
+    kind: Tenant
+    spec:
+      team: string | required=true
+  resources:
+    - id: platform
+      externalRef:
+        apiVersion: v1
+        kind: ConfigMap
+        metadata:
+          name: platform-config
+          namespace: kube-system
+    - id: teamNamespace
+      template:
+        apiVersion: v1
+        kind: Namespace
+        metadata:
+          name: ${"team-" + schema.spec.team}
+          labels:
+            cluster: ${platform.data.clusterName}
+    - id: quota
+      template:
+        apiVersion: v1
+        kind: ResourceQuota
+        metadata:
+          name: default
+          namespace: ${teamNamespace.metadata.name}
+        spec:
+          hard:
+            pods: ${platform.data.podsPerTeam}
+---
+apiVersion: kro.run/v1alpha1
+kind: Tenant
+metadata:
+  name: payments
+spec:
+  team: payments
+---
+# Cluster state: an existing ConfigMap, read by the externalRef.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: platform-config
+  namespace: kube-system
+data:
+  clusterName: prod-eu-1
+  podsPerTeam: "50"
+</script>
+<script type="text/plain" id="gex-fanin" data-label="Graph: Ingress fan-in over Services">
+# A Graph is kro's lower-level API: nodes without a schema or instances.
+# This one lists every Service labeled expose=true and routes to all of
+# them from a single Ingress.
+apiVersion: kro.run/v1alpha1
+kind: Graph
+metadata:
+  name: ingress-fanin
+  namespace: default
+spec:
+  nodes:
+    - id: services
+      ref:
+        apiVersion: v1
+        kind: Service
+        metadata:
+          selector:
+            matchLabels:
+              expose: "true"
+    - id: ingress
+      includeWhen:
+        - ${size(services) > 0}
+      template:
+        apiVersion: networking.k8s.io/v1
+        kind: Ingress
+        metadata:
+          name: shared-ingress
+        spec:
+          rules: >-
+            ${services.map(svc, {
+              "host": svc.metadata.name + ".example.com",
+              "http": {"paths": [{
+                "path": "/",
+                "pathType": "Prefix",
+                "backend": {"service": {
+                  "name": svc.metadata.name,
+                  "port": {"number": svc.spec.ports[0].port}
+                }}
+              }]}
+            })}
+---
+# Cluster state: Services the ref selects. Remove the label from both and
+# the Ingress is no longer included.
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop
+  namespace: default
+  labels:
+    expose: "true"
+spec:
+  ports:
+    - port: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: blog
+  namespace: default
+  labels:
+    expose: "true"
+spec:
+  ports:
+    - port: 80
+</script>
 
 <script>
 "use strict";
@@ -370,16 +761,25 @@ function toYAML(v, ind = "") {
   const key = (k) => (/^[A-Za-z_][\w.\/-]*$/.test(k) && !/^(true|false|yes|no|on|off|y|n|null)$/i.test(k) ? k : JSON.stringify(k));
   const isObj = (x) => x && typeof x === "object";
   const empty = (x) => (Array.isArray(x) ? !x.length : !Object.keys(x).length);
+  // multi-line strings as literal blocks, when YAML can keep them exactly
+  const value = (x, pad) => {
+    if (typeof x === "string" && x.includes("\n") && !/^\s/.test(x) && !x.endsWith("\n\n") && !/\r/.test(x)) {
+      const keep = x.endsWith("\n");
+      const lines = (keep ? x.slice(0, -1) : x).split("\n");
+      return (keep ? "|" : "|-") + "\n" + lines.map((l) => (l ? pad + l : "")).join("\n");
+    }
+    return isObj(x) ? (Array.isArray(x) ? "[]" : "{}") : scalar(x);
+  };
   if (Array.isArray(v)) {
     return v.map((e) => {
       if (isObj(e) && !empty(e)) return ind + "- " + toYAML(e, ind + "  ").slice(ind.length + 2);
-      return ind + "- " + (isObj(e) ? (Array.isArray(e) ? "[]" : "{}") : scalar(e));
+      return ind + "- " + value(e, ind + "  ");
     }).join("\n");
   }
   return Object.keys(v).map((k) => {
     const e = v[k];
     if (isObj(e) && !empty(e)) return ind + key(k) + ":\n" + toYAML(e, ind + "  ");
-    return ind + key(k) + ": " + (isObj(e) ? (Array.isArray(e) ? "[]" : "{}") : scalar(e));
+    return ind + key(k) + ": " + value(e, ind + "  ");
   }).join("\n");
 }
 
@@ -513,13 +913,13 @@ function paintExpr() {
 }
 exprEl.addEventListener("scroll", () => (exprPre.scrollTop = exprEl.scrollTop));
 
-function indentOnTab(el) {
+function indentOnTab(el, onRun = () => run(true)) {
   el.addEventListener("keydown", (e) => {
     if (e.key === "Tab" && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
       document.execCommand("insertText", false, "  ");
     }
-    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); run(true); }
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); onRun(); }
   });
 }
 indentOnTab(exprEl);
@@ -540,9 +940,21 @@ function startWorker() {
   worker.onmessage = (e) => {
     const m = e.data;
     if (m.type === "progress") {
-      $("#loadText").textContent = `Downloading kro's CEL engine… ${(m.bytes / 1048576).toFixed(1)} MB`;
+      const mb = (n) => (n / 1048576).toFixed(1);
+      const bar = $(".bar i");
+      if (m.total) {
+        $("#loadText").textContent = `Downloading kro's CEL engine… ${mb(m.bytes)} of ${mb(m.total)} MB (once per kro version)`;
+        if (bar) { bar.style.animation = "none"; bar.style.transform = "none"; bar.style.width = Math.min(100, (100 * m.bytes) / m.total) + "%"; }
+      } else {
+        $("#loadText").textContent = `Downloading kro's CEL engine… ${mb(m.bytes)} MB`;
+      }
+    } else if (m.type === "compiling") {
+      if ($("#loadText")) $("#loadText").textContent = m.fromCache ? "Starting kro's CEL engine…" : "Compiling kro's CEL engine…";
+      const bar = $(".bar i");
+      if (bar) { bar.style.width = ""; bar.style.transform = ""; bar.style.animation = ""; }
     } else if (m.type === "ready") {
       ready = true;
+      console.info(`kro engine ready: ${m.fromCache ? "from Cache Storage" : "downloaded"}, instantiate ${m.compileMs} ms`);
       if (m.versions) showVersions(m.versions);
       if (m.functions && !allFunctions) { allFunctions = m.functions; renderRef(); }
       run(true);
@@ -558,6 +970,27 @@ function startWorker() {
     }
   };
 }
+
+let mode = "cel";
+
+// Each mode has its own engine, started the first time the mode is shown:
+// the graph engine is about twice the size of the CEL engine.
+function setMode(m, initial) {
+  mode = m === "graph" ? "graph" : "cel";
+  document.querySelectorAll(".modes button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === mode));
+  $("#celMain").hidden = mode !== "cel";
+  $("#graphMain").hidden = mode !== "graph";
+  document.querySelectorAll("footer[data-mode]").forEach((f) => (f.hidden = f.dataset.mode !== mode));
+  fillExamples();
+  if (mode === "graph") {
+    if (!gWorker) startGraphWorker();
+    else renderGraph(true);
+  } else if (!worker) {
+    startWorker();
+  }
+  if (!initial) save();
+}
+document.querySelectorAll(".modes button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
 
 function showVersions(v) {
   const short = (s) => (s || "?").replace(/^v/, "");
@@ -722,14 +1155,25 @@ document.querySelectorAll(".tabs button").forEach((b) =>
 $("#refSearch").addEventListener("input", renderRef);
 
 /* ---------------- examples ---------------- */
-EXAMPLES.forEach(([label], i) => {
-  const o = document.createElement("option");
-  o.value = i; o.textContent = label;
-  $("#examples").appendChild(o);
-});
+const GRAPH_EXAMPLES = [...document.querySelectorAll('script[id^="gex-"]')].map((el) => [el.dataset.label, el.textContent.replace(/^\n/, "")]);
+
+function fillExamples() {
+  const sel = $("#examples");
+  sel.length = 1;
+  (mode === "graph" ? GRAPH_EXAMPLES : EXAMPLES).forEach(([label], i) => {
+    const o = document.createElement("option");
+    o.value = i; o.textContent = label;
+    sel.appendChild(o);
+  });
+}
 $("#examples").addEventListener("change", (e) => {
-  const ex = EXAMPLES[e.target.value];
-  if (ex) setExpr(ex[1], ex[2]);
+  if (mode === "graph") {
+    const ex = GRAPH_EXAMPLES[e.target.value];
+    if (ex) setDocs(ex[1]);
+  } else {
+    const ex = EXAMPLES[e.target.value];
+    if (ex) setExpr(ex[1], ex[2]);
+  }
   e.target.value = "";
 });
 
@@ -741,12 +1185,428 @@ function setExpr(v, ctx) {
   exprEl.focus();
 }
 
+/* ================ graph mode ================ */
+const docsEl = $("#docs"), docsPre = $("#docsEditor pre");
+const gOpts = { target: "", instance: "", noGate: false };
+
+/* YAML, with kro's ${…} highlighted as CEL. Expressions may span lines, so
+   the whole document is split into text and expressions first. */
+function hlYAMLValue(v) {
+  const m = v.match(/^(\s*)([\s\S]*)$/);
+  const lead = m[1];
+  let body = m[2], com = "";
+  if (!/^["']/.test(body)) {
+    const c = body.search(/(^|\s)#/);
+    if (c >= 0) { com = body.slice(c); body = body.slice(0, c); }
+  }
+  let cls = null;
+  if (/^["']/.test(body)) cls = "t-str";
+  else if (/^-?(\d+(\.\d+)?|\.\d+)\s*$/.test(body)) cls = "t-num";
+  else if (/^(true|false|null|~)\s*$/.test(body)) cls = "t-kw";
+  else if (/^[|>][-+]?\s*$/.test(body) || /^[[\]{},]+\s*$/.test(body)) cls = "t-op";
+  return esc(lead) + (cls ? `<span class="${cls}">${esc(body)}</span>` : esc(body)) + (com ? `<span class="t-com">${esc(com)}</span>` : "");
+}
+
+function hlYAMLText(text, atLineStart) {
+  return text.split("\n").map((line, i) => {
+    if (i === 0 && !atLineStart) return hlYAMLValue(line);
+    let m = line.match(/^(\s*)(#.*)$/);
+    if (m) return esc(m[1]) + `<span class="t-com">${esc(m[2])}</span>`;
+    if (/^(---|\.\.\.)\s*$/.test(line)) return `<span class="t-delim">${esc(line)}</span>`;
+    m = line.match(/^(\s*(?:-\s+)*)("[^"]*"|'[^']*'|[^\s#'"\-{[][^:#]*?|-[^\s:#][^:#]*?)(\s*:)(?=\s|$)(.*)$/);
+    if (m) return esc(m[1]).replace(/-/g, '<span class="t-op">-</span>') + `<span class="y-key">${esc(m[2])}</span>${esc(m[3])}` + hlYAMLValue(m[4]);
+    m = line.match(/^(\s*-)(\s.*|)$/);
+    if (m) return esc(m[1]).replace("-", '<span class="t-op">-</span>') + hlYAMLValue(m[2]);
+    return hlYAMLValue(line);
+  }).join("\n");
+}
+
+function hlYAML(src) {
+  if (!src.includes("${")) return hlYAMLText(src, true);
+  return splitTemplate(src).map((p, i) =>
+    p.text !== undefined
+      ? hlYAMLText(p.text, i === 0)
+      : `<span class="t-delim">\${</span>${hlCel(p.expr)}${p.closed ? '<span class="t-delim">}</span>' : ""}`
+  ).join("");
+}
+
+function paintDocs() {
+  docsPre.innerHTML = hlYAML(docsEl.value) + "\n";
+  docsPre.scrollTop = docsEl.scrollTop;
+}
+docsEl.addEventListener("scroll", () => (docsPre.scrollTop = docsEl.scrollTop));
+indentOnTab(docsEl, () => renderGraph(true));
+
+function setDocs(v) {
+  docsEl.value = v;
+  gOpts.target = gOpts.instance = "";
+  paintDocs();
+  renderGraph(true);
+  docsEl.focus();
+}
+
+/* Kubernetes objects read best with apiVersion, kind and metadata first. */
+function objYAML(o) {
+  const order = (obj, first) => {
+    const out = {};
+    for (const k of first) if (k in obj) out[k] = obj[k];
+    for (const k of Object.keys(obj)) if (!(k in out)) out[k] = obj[k];
+    return out;
+  };
+  const top = order(o, ["apiVersion", "kind", "metadata", "spec"]);
+  if (top.metadata && typeof top.metadata === "object") top.metadata = order(top.metadata, ["name", "namespace", "labels", "annotations"]);
+  return toYAML(top);
+}
+
+/* ---------------- graph engine ---------------- */
+let gWorker = null, gReady = false, gSeq = 0, gPending = null, gTimer = null, gQueued = false, gDebounce = null;
+let gResult = null, gSel = null, gTab = "graph";
+const G_TIMEOUT_MS = 15000;
+
+function startGraphWorker() {
+  gReady = false;
+  gWorker = new Worker("worker.js", { name: "graph" });
+  gWorker.onmessage = (e) => {
+    const m = e.data;
+    const text = $("#gLoadText"), bar = $("#gOut .bar i");
+    if (m.type === "progress") {
+      const mb = (n) => (n / 1048576).toFixed(1);
+      if (text) text.textContent = m.total
+        ? `Downloading kro's graph engine… ${mb(m.bytes)} of ${mb(m.total)} MB (once per kro version)`
+        : `Downloading kro's graph engine… ${mb(m.bytes)} MB`;
+      if (bar && m.total) { bar.style.animation = "none"; bar.style.transform = "none"; bar.style.width = Math.min(100, (100 * m.bytes) / m.total) + "%"; }
+    } else if (m.type === "compiling") {
+      if (text) text.textContent = m.fromCache ? "Starting kro's graph engine…" : "Compiling kro's graph engine…";
+      if (bar) { bar.style.width = ""; bar.style.transform = ""; bar.style.animation = ""; }
+    } else if (m.type === "ready") {
+      gReady = true;
+      console.info(`kro graph engine ready: ${m.fromCache ? "from Cache Storage" : "downloaded"}, instantiate ${m.compileMs} ms`);
+      if (m.versions) showVersions(m.versions);
+      renderGraph(true);
+    } else if (m.type === "result") {
+      if (!gPending || m.id !== gPending.id) return;
+      clearTimeout(gTimer);
+      gPending = null;
+      showGraph(m.result);
+      if (gQueued) { gQueued = false; renderGraph(true); }
+    } else if (m.type === "error") {
+      setGStatus("err", "failed");
+      $("#gOut").innerHTML = `<div class="out-body"><div class="out-err">Could not load the graph engine: ${esc(m.error)}</div></div>`;
+    }
+  };
+}
+
+function renderGraph(now) {
+  clearTimeout(gDebounce);
+  if (!now) { gDebounce = setTimeout(() => renderGraph(true), 300); return; }
+  save();
+  if (!gReady) return;
+  if (gPending) { gQueued = true; return; }
+  const job = { id: ++gSeq, docs: docsEl.value, options: { ...gOpts } };
+  gPending = job;
+  setGStatus("wait", "rendering");
+  gWorker.postMessage(job);
+  gTimer = setTimeout(() => {
+    gWorker.terminate();
+    gPending = null; gQueued = false;
+    setGStatus("err", "timed out");
+    $("#gMeta").innerHTML = "";
+    $("#gOut").innerHTML = `<div class="out-body"><div class="out-err">Rendering took longer than ${G_TIMEOUT_MS / 1000}s and was stopped. Restarting the engine…</div></div>`;
+    startGraphWorker();
+  }, G_TIMEOUT_MS);
+}
+
+function setGStatus(kind, text) {
+  const el = $("#gStatus");
+  el.className = "status " + kind;
+  el.textContent = text;
+}
+
+const G_STAGE = {
+  input: ["could not read", "Could not read the documents."],
+  rgd: ["RGD rejected", "kro's RGD controller would reject this ResourceGraphDefinition, so its instances would never be reconciled."],
+  instance: ["instance rejected", "The API server would reject this instance against the CRD kro generates from the schema."],
+  compile: ["compile error", "kro could not compile the graph."],
+};
+const STATE_TEXT = {
+  applied: "applied", ready: "ready", read: "read", computed: "computed", patched: "patched",
+  waiting: "not ready", blocked: "blocked", pending: "pending", ignored: "not included", error: "error",
+};
+
+function showGraph(r) {
+  gResult = r;
+  // pickers for inputs with several RGDs, Graphs or instances
+  const fill = (wrap, sel, items, current) => {
+    $(wrap).hidden = items.length < 2;
+    sel = $(sel);
+    sel.innerHTML = items.map(([v, label]) => `<option value="${attr(v)}">${esc(label)}</option>`).join("");
+    sel.value = current;
+  };
+  fill("#gTargetWrap", "#gTarget", (r.targets || []).map((t) => [t.name, `${t.kind === "Graph" ? "Graph" : "RGD"} ${t.name}`]), r.target || "");
+  fill("#gInstanceWrap", "#gInstance", (r.instances || []).map((n) => [n, n]), r.instanceName || "");
+
+  const tabs = { graph: true, resources: r.ok, instance: r.ok && r.mode === "rgd", crd: !!r.crd };
+  document.querySelectorAll("#gTabs button").forEach((b) => (b.hidden = !tabs[b.dataset.gtab]));
+  if (!tabs[gTab]) gTab = "graph";
+  document.querySelectorAll("#gTabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.gtab === gTab));
+
+  const objs = r.ok ? r.nodes.filter((n) => n.kind === "template").reduce((a, n) => a + (n.objects || []).length, 0) : 0;
+  const meta = [];
+  if (r.mode) meta.push(`<span class="chip">${r.mode === "rgd" ? "RGD instance" : "Graph"}</span>`);
+  if (r.ok) meta.push(`<span class="chip"><b>${r.nodes.length}</b> nodes</span>`, `<span class="chip"><b>${objs}</b> ${objs === 1 ? "object" : "objects"}</span>`);
+  meta.push(`<span class="chip"><b>${fmtTime(r.durationUs)}</b></span>`);
+  $("#gMeta").innerHTML = meta.join("");
+  const resTab = $('#gTabs [data-gtab="resources"]');
+  resTab.textContent = r.ok ? `Resources (${objs})` : "Resources";
+
+  if (!r.ok) {
+    const [label, hint] = G_STAGE[r.stage] || ["error", ""];
+    setGStatus("err", label);
+  } else {
+    setGStatus({ Ready: "ok", Waiting: "warn", Error: "err" }[r.state] || "wait", r.state);
+    if (gSel && !r.nodes.some((n) => n.id === gSel)) gSel = null;
+    if (!gSel) {
+      const first = r.nodes.find((n) => n.state === "error") || r.nodes.find((n) => n.kind === "template") || r.nodes[0];
+      gSel = first && first.id;
+    }
+  }
+  paintGTab();
+}
+
+function paintGTab() {
+  const r = gResult;
+  if (!r) return;
+  let html = "";
+  if (!r.ok) {
+    const [, hint] = G_STAGE[r.stage] || ["", ""];
+    html = `<div class="out-body">${hint ? `<div class="g-note" style="margin-bottom:8px">${esc(hint)}</div>` : ""}<div class="out-err">${esc(r.error || "unknown error")}</div></div>`;
+    $("#gOut").innerHTML = html + warnsHTML(r);
+    return;
+  }
+  if (gTab === "graph") html = graphTabHTML(r);
+  else if (gTab === "resources") html = resourcesTabHTML(r);
+  else if (gTab === "instance") html = instanceTabHTML(r);
+  else if (gTab === "crd") html = crdTabHTML(r);
+  $("#gOut").innerHTML = html;
+}
+
+function warnsHTML(r) {
+  return r.warnings && r.warnings.length ? `<div class="warns">${r.warnings.map((w) => `<div class="warn">${esc(w)}</div>`).join("")}</div>` : "";
+}
+
+const kindOf = (gvk) => (gvk && gvk.includes("Kind=") ? gvk.split("Kind=")[1] : gvk || "");
+const apiOf = (gvk) => (gvk && gvk.includes(", Kind=") ? gvk.split(", Kind=")[0] : "");
+
+function nodeLabel(n, r) {
+  if (n.synthetic && n.id === "schema") return "the instance";
+  if (n.synthetic && n.id === "instance") return "status writeback";
+  const count = n.collection && n.objects ? ` ×${n.objects.length}` : n.collection ? " ×?" : "";
+  switch (n.kind) {
+    case "template": return kindOf(n.gvk) + count;
+    case "ref": return "ref " + kindOf(n.gvk) + count;
+    case "def": return "def" + count;
+    case "patch": return "patch " + kindOf(n.gvk) + count;
+    case "graph": return "subgraph";
+  }
+  return n.kind;
+}
+
+function objTitle(o) {
+  const md = o.metadata || {};
+  return `<b>${esc(o.kind || "object")}</b> ${esc(md.namespace ? md.namespace + "/" : "")}${esc(md.name || "")}`;
+}
+
+function yamlBlock(title, obj, copyText) {
+  const text = copyText !== undefined ? copyText : objYAML(obj);
+  return `<div class="yb"><div class="yb-head">${title}<button data-copy="${attr(text)}">Copy</button></div><pre>${hlYAML(text)}</pre></div>`;
+}
+
+/* ---------------- graph tab: dependency diagram + node details ---------------- */
+const NW = 176, NH = 50, GX = 26, GY = 44, PAD = 14;
+
+function layoutDag(nodes, edges) {
+  const ids = new Set(nodes.map((n) => n.id));
+  const preds = new Map(nodes.map((n) => [n.id, []]));
+  for (const e of edges) if (ids.has(e.from) && ids.has(e.to) && e.from !== e.to) preds.get(e.to).push(e.from);
+  // longest path from the roots; soft edges carry no order, so relax until stable
+  const layer = new Map(nodes.map((n) => [n.id, 0]));
+  for (let pass = 0; pass < nodes.length; pass++) {
+    let changed = false;
+    for (const n of nodes) for (const p of preds.get(n.id)) {
+      if (layer.get(p) + 1 > layer.get(n.id)) { layer.set(n.id, layer.get(p) + 1); changed = true; }
+    }
+    if (!changed) break;
+  }
+  const rows = [];
+  nodes.forEach((n, i) => { const l = layer.get(n.id); (rows[l] = rows[l] || []).push({ id: n.id, i }); });
+  const pos = new Map();
+  const place = () => rows.forEach((row, l) => row.forEach((c, k) => pos.set(c.id, { l, k, n: row.length })));
+  place();
+  // two barycenter sweeps to untangle edges
+  for (let sweep = 0; sweep < 2; sweep++) {
+    for (let l = 1; l < rows.length; l++) {
+      if (!rows[l]) continue;
+      for (const c of rows[l]) {
+        const ps = preds.get(c.id).map((p) => pos.get(p)).filter(Boolean).map((p) => (p.k + 0.5) / p.n);
+        c.b = ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : (c.i + 0.5) / nodes.length;
+      }
+      rows[l].sort((a, b) => a.b - b.b || a.i - b.i);
+      place();
+    }
+  }
+  const cols = Math.max(...rows.filter(Boolean).map((r) => r.length));
+  const width = PAD * 2 + cols * NW + (cols - 1) * GX;
+  const xy = new Map();
+  rows.forEach((row, l) => {
+    const rw = row.length * NW + (row.length - 1) * GX;
+    row.forEach((c, k) => xy.set(c.id, { x: (width - rw) / 2 + k * (NW + GX), y: PAD + l * (NH + GY) }));
+  });
+  return { xy, width, height: PAD * 2 + rows.length * NH + (rows.length - 1) * GY };
+}
+
+function dagSVG(r) {
+  const { xy, width, height } = layoutDag(r.nodes, r.edges);
+  const trunc = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+  let edges = "";
+  for (const e of r.edges) {
+    const a = xy.get(e.from), b = xy.get(e.to);
+    if (!a || !b) continue;
+    const hot = gSel && (e.from === gSel || e.to === gSel);
+    const x1 = a.x + NW / 2, y1 = a.y + NH, x2 = b.x + NW / 2, y2 = b.y - 2;
+    const dy = Math.max(24, (y2 - y1) / 2);
+    edges += `<path class="edge${e.soft ? " soft" : ""}${hot ? " hot" : ""}" d="M${x1},${y1} C${x1},${y1 + dy} ${x2},${y2 - dy} ${x2},${y2}" marker-end="url(#${hot ? "arrowHot" : "arrow"})"><title>${esc(e.to)} reads ${esc(e.from)}${e.soft ? " (without waiting for it)" : ""}</title></path>`;
+  }
+  let nodes = "";
+  for (const n of r.nodes) {
+    const p = xy.get(n.id);
+    if (!p) continue;
+    const cls = `dn s-${n.state}${n.synthetic ? " syn" : ""}${n.id === gSel ? " sel" : ""}`;
+    nodes += `<g class="${cls}" data-node="${attr(n.id)}" transform="translate(${p.x},${p.y})" tabindex="0" role="button" aria-label="${attr(`${n.id}: ${nodeLabel(n, r)}, ${STATE_TEXT[n.state] || n.state}`)}">` +
+      `<title>${esc(n.id)}: ${esc(STATE_TEXT[n.state] || n.state)}${n.message ? "\n" + esc(n.message) : ""}</title>` +
+      `<rect width="${NW}" height="${NH}" rx="9"/>` +
+      `<circle class="dot" cx="15" cy="18" r="4"/>` +
+      `<text class="dn-id" x="26" y="22">${esc(trunc(n.id, 19))}</text>` +
+      `<text class="dn-kind" x="15" y="39">${esc(trunc(nodeLabel(n, r), 22))}</text></g>`;
+  }
+  const marker = (id) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>`;
+  return `<svg class="dag" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="group" aria-label="Dependency graph">` +
+    `<defs>${marker("arrow")}${marker("arrowHot")}</defs>${edges}${nodes}</svg>`;
+}
+
+function graphTabHTML(r) {
+  const states = {};
+  r.nodes.forEach((n) => (states[n.state] = (states[n.state] || 0) + 1));
+  let html = `<div class="g-body"><div class="g-summary">`;
+  if (r.mode === "rgd") html += `Instance <b>${esc(r.instanceName)}</b> of <b>${esc(r.target)}</b>: `;
+  else html += `Graph <b>${esc(r.target)}</b>: `;
+  html += r.state === "Ready" ? "every node reconciled." : esc(r.message) + ".";
+  if (r.cluster && r.cluster.length) html += ` <span title="${attr(r.cluster.join("\n"))}">Cluster state: ${r.cluster.length} ${r.cluster.length === 1 ? "object" : "objects"}.</span>`;
+  html += `</div>`;
+  if (r.warnings && r.warnings.length) html += `<div class="warns" style="margin:0">${r.warnings.map((w) => `<div class="warn">${esc(w)}</div>`).join("")}</div>`;
+  html += `<div class="dag-wrap">${dagSVG(r)}</div>`;
+  html += `<div class="legend"><span><i></i>done</span><span><i class="w"></i>not ready</span><span><i class="b"></i>blocked / pending</span><span><i class="e"></i>error</span><span><i class="d"></i>added by kro</span></div>`;
+  const n = r.nodes.find((x) => x.id === gSel);
+  if (n) html += nodeCardHTML(n, r);
+  return html + `</div>`;
+}
+
+const NODE_HELP = {
+  schema: "kro adds the instance as the schema node, so expressions can read schema.spec and schema.metadata.",
+  instance: "kro adds this patch to write the RGD's status expressions onto the instance. It reads the resources without waiting for them, so status fills in as they converge.",
+};
+const STATE_HELP = {
+  blocked: "kro does not apply a node until every node it depends on is ready.",
+  pending: "An expression reads a field the cluster has not produced yet. kro retries when it appears.",
+  waiting: "Applied, but its readyWhen is not true yet, so nodes that depend on it wait. Add the object, with the status its controller would report, as another document.",
+  ignored: "kro skips this node and every node that depends on it.",
+};
+
+function nodeCardHTML(n, r) {
+  let html = `<div class="node-card"><div class="nc-head"><span class="nc-id">${esc(n.id)}</span>` +
+    `<span class="badge">${esc(n.kind)}${n.collection ? " collection" : ""}</span>` +
+    (n.gvk ? `<span class="badge" title="${attr(n.gvk)}">${esc(apiOf(n.gvk) ? apiOf(n.gvk) + " " + kindOf(n.gvk) : n.gvk)}</span>` : "") +
+    `<span class="badge st s-${n.state}" style="margin-left:auto">${esc(STATE_TEXT[n.state] || n.state)}</span></div><div class="nc-body">`;
+  if (n.synthetic && NODE_HELP[n.id]) html += `<div class="g-note">${esc(NODE_HELP[n.id])}</div>`;
+  if (n.message) html += `<div class="nc-msg${n.state === "error" ? " err" : ""}">${esc(n.message)}</div>`;
+  if (STATE_HELP[n.state] && !n.synthetic) html += `<div class="g-note">${esc(STATE_HELP[n.state])}</div>`;
+  const rows = [];
+  if (n.deps && n.deps.length) rows.push(["reads", n.deps.map((d) => `<button class="fn-name as-link" data-node="${attr(d)}" style="font-size:12.5px">${esc(d)}</button>`).join(", ")]);
+  for (const e of n.includeWhen || []) rows.push(["includeWhen", hlInput("${" + e + "}")]);
+  for (const e of n.forEach || []) {
+    const i = e.indexOf(": ");
+    rows.push(["forEach", `${esc(e.slice(0, i))}: ${hlInput("${" + e.slice(i + 2) + "}")}`]);
+  }
+  for (const e of n.readyWhen || []) rows.push(["readyWhen", hlInput("${" + e + "}")]);
+  if (rows.length) html += `<dl class="nc-expr">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`;
+  const objs = n.objects || [];
+  if (objs.length) {
+    const what = { template: "applied", ref: "read from the cluster", def: "computed", patch: "contributed" }[n.kind] || "";
+    if (n.kind === "template" && r.mode === "rgd") html += `<div class="g-note">As applied, with the labels and annotations kro adds to every resource it manages.</div>`;
+    else if (what && objs.length > 1) html += `<div class="g-note">${objs.length} objects ${what}.</div>`;
+    html += objs.map((o) => yamlBlock(n.kind === "def" ? `<b>${esc(n.id)}</b>` : objTitle(o), o)).join("");
+  } else if (n.collection && ["applied", "read", "patched", "computed"].includes(n.state)) {
+    html += `<div class="g-empty">The collection is empty.</div>`;
+  }
+  return html + `</div></div>`;
+}
+
+/* ---------------- other tabs ---------------- */
+function resourcesTabHTML(r) {
+  const objs = r.nodes.filter((n) => n.kind === "template").flatMap((n) => n.objects || []);
+  if (!objs.length) return `<div class="g-body"><div class="g-empty">kro applies nothing yet: ${esc(r.message)}.</div></div>`;
+  const all = objs.map(objYAML).join("\n---\n");
+  const patches = r.nodes.filter((n) => n.kind === "patch" && !n.synthetic && (n.objects || []).length);
+  return `<div class="g-body"><div class="g-note">Everything kro applies in this reconcile, in dependency order, as it lands in the cluster.${patches.length ? ` Patches to objects kro does not own are on their nodes in the Graph tab.` : ""}</div>` +
+    yamlBlock(`<b>${objs.length}</b>&nbsp;${objs.length === 1 ? "object" : "objects"}`, null, all) + `</div>`;
+}
+
+function instanceTabHTML(r) {
+  return `<div class="g-body"><div class="g-note">The instance as the API server stores it: schema defaults applied, unknown fields pruned. <code>status</code> is what kro writes back: the RGD's status expressions and <code>state</code>.</div>` +
+    yamlBlock(objTitle(r.instance), r.instance) + `</div>`;
+}
+
+function crdTabHTML(r) {
+  return `<div class="g-body"><div class="g-note">The CustomResourceDefinition kro's RGD controller installs for <code>${esc(r.crd.spec && r.crd.spec.names ? r.crd.spec.names.kind : "")}</code>, generated from the schema.</div>` +
+    yamlBlock(objTitle(r.crd), r.crd) + `</div>`;
+}
+
+/* ---------------- graph mode wiring ---------------- */
+$("#gOut").addEventListener("click", (e) => {
+  const copy = e.target.closest("[data-copy]");
+  if (copy) {
+    navigator.clipboard.writeText(copy.dataset.copy).then(() => toast("Copied"), () => toast("Could not copy"));
+    return;
+  }
+  const node = e.target.closest("[data-node]");
+  if (node) { gSel = node.dataset.node; paintGTab(); }
+});
+$("#gOut").addEventListener("keydown", (e) => {
+  const node = e.target.closest("g[data-node]");
+  if (node && (e.key === "Enter" || e.key === " ")) {
+    e.preventDefault();
+    gSel = node.dataset.node;
+    paintGTab();
+    const again = $(`#gOut g[data-node="${CSS.escape(gSel)}"]`);
+    if (again) again.focus();
+  }
+});
+document.querySelectorAll("#gTabs button").forEach((b) => b.addEventListener("click", () => {
+  gTab = b.dataset.gtab;
+  document.querySelectorAll("#gTabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
+  paintGTab();
+}));
+docsEl.addEventListener("input", () => { paintDocs(); if ($("#gLive").checked) renderGraph(); });
+$("#gRun").onclick = () => renderGraph(true);
+$("#gTarget").addEventListener("change", (e) => { gOpts.target = e.target.value; gOpts.instance = ""; renderGraph(true); });
+$("#gInstance").addEventListener("change", (e) => { gOpts.instance = e.target.value; renderGraph(true); });
+$("#gGate").addEventListener("change", (e) => { gOpts.noGate = !e.target.checked; renderGraph(true); });
+
 /* ---------------- persistence & sharing ---------------- */
 const b64url = {
   enc: (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),
   dec: (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0))),
 };
-const state = () => ({ e: exprEl.value, v: varsEl.value, c: ctxEl.value });
+const state = () => ({ e: exprEl.value, v: varsEl.value, c: ctxEl.value, m: mode, d: docsEl.value, o: gOpts });
 
 function save() {
   try { localStorage.setItem(STORE, JSON.stringify(state())); } catch (_) {}
@@ -764,10 +1624,20 @@ function load() {
   varsEl.value = s && typeof s.v === "string" ? migrateVars(s.v) : DEFAULT_VARS;
   ctxEl.value = (s && s.c) || "field";
   if (!ctxEl.value) ctxEl.value = "field";
+  docsEl.value = s && typeof s.d === "string" ? s.d : GRAPH_EXAMPLES[0][1];
+  if (s && s.o && typeof s.o === "object") {
+    gOpts.target = String(s.o.target || "");
+    gOpts.instance = String(s.o.instance || "");
+    gOpts.noGate = !!s.o.noGate;
+  }
+  mode = s && s.m === "graph" ? "graph" : "cel";
 }
 
 $("#share").onclick = async () => {
-  const url = location.origin + location.pathname + "#s=" + b64url.enc(JSON.stringify(state()));
+  // a link carries only the current mode's inputs, to keep it short
+  const st = state();
+  if (mode === "graph") { delete st.e; delete st.v; delete st.c; } else { delete st.d; delete st.o; }
+  const url = location.origin + location.pathname + "#s=" + b64url.enc(JSON.stringify(st));
   try { await navigator.clipboard.writeText(url); toast("Link copied"); }
   catch (_) { prompt("Copy this link", url); }
 };
@@ -782,12 +1652,14 @@ function toast(msg) {
 /* ---------------- go ---------------- */
 load();
 paintExpr();
+paintDocs();
+$("#gGate").checked = !gOpts.noGate;
 renderRef();
 exprEl.addEventListener("input", () => { paintExpr(); if ($("#live").checked) run(); });
 varsEl.addEventListener("input", () => { if ($("#live").checked) run(); });
 ctxEl.addEventListener("change", () => run(true));
 $("#run").onclick = () => run(true);
-startWorker();
+setMode(mode, true);
 </script>
 </body>
 </html>

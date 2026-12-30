@@ -1,0 +1,98 @@
+# A ResourceGraphDefinition: kro turns its schema into a CRD and, for every
+# instance of it, creates the resources below in dependency order.
+apiVersion: kro.run/v1alpha1
+kind: ResourceGraphDefinition
+metadata:
+  name: webapp
+spec:
+  schema:
+    apiVersion: v1alpha1
+    kind: WebApp
+    spec:
+      image: string | default=nginx:1.27
+      replicas: integer | default=2
+      port: integer | default=8080
+      ingress:
+        enabled: boolean | default=false
+        host: string | default=example.com
+    status:
+      availableReplicas: ${deployment.status.availableReplicas}
+      url: ${"https://" + ingress.spec.rules[0].host}
+  resources:
+    - id: deployment
+      readyWhen:
+        - ${deployment.status.availableReplicas == deployment.spec.replicas}
+      template:
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: ${schema.metadata.name}
+        spec:
+          replicas: ${schema.spec.replicas}
+          selector:
+            matchLabels:
+              app: ${schema.metadata.name}
+          template:
+            metadata:
+              labels:
+                app: ${schema.metadata.name}
+            spec:
+              containers:
+                - name: app
+                  image: ${schema.spec.image}
+                  ports:
+                    - containerPort: ${schema.spec.port}
+    - id: service
+      template:
+        apiVersion: v1
+        kind: Service
+        metadata:
+          name: ${deployment.metadata.name}
+        spec:
+          selector: ${deployment.spec.selector.matchLabels}
+          ports:
+            - port: 80
+              targetPort: ${schema.spec.port}
+    - id: ingress
+      includeWhen:
+        - ${schema.spec.ingress.enabled}
+      template:
+        apiVersion: networking.k8s.io/v1
+        kind: Ingress
+        metadata:
+          name: ${service.metadata.name}
+        spec:
+          rules:
+            - host: ${schema.spec.ingress.host}
+              http:
+                paths:
+                  - path: /
+                    pathType: Prefix
+                    backend:
+                      service:
+                        name: ${service.metadata.name}
+                        port:
+                          number: 80
+---
+# An instance of the RGD. Unset fields get the schema's defaults.
+apiVersion: kro.run/v1alpha1
+kind: WebApp
+metadata:
+  name: shop
+  namespace: default
+spec:
+  replicas: 3
+  ingress:
+    enabled: true
+    host: shop.example.com
+---
+# Cluster state: the Deployment as its controller reports it. Without this
+# document the Deployment never becomes ready, so kro holds back the Service
+# and Ingress that depend on it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop
+  namespace: default
+status:
+  availableReplicas: 3

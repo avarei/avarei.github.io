@@ -38,12 +38,7 @@ jobs:
           cache-dependency-path: kro/wasm/go.sum
 
       - name: Build kro CEL engine (WebAssembly)
-        working-directory: kro/wasm
-        run: |
-          # docs for kro's CEL libraries, generated from the kro source in go.mod
-          go run ./gendocs -o kro_docs.json
-          GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o ../kro.wasm .
-          cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" ../wasm_exec.js
+        run: kro/wasm/build.sh
 
       - name: Assemble site
         run: |

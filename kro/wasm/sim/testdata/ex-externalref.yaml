@@ -1,0 +1,55 @@
+# externalRef reads an object kro does not manage. Its live state comes from
+# the cluster: here, the ConfigMap in the last document.
+apiVersion: kro.run/v1alpha1
+kind: ResourceGraphDefinition
+metadata:
+  name: tenant
+spec:
+  schema:
+    apiVersion: v1alpha1
+    kind: Tenant
+    spec:
+      team: string | required=true
+  resources:
+    - id: platform
+      externalRef:
+        apiVersion: v1
+        kind: ConfigMap
+        metadata:
+          name: platform-config
+          namespace: kube-system
+    - id: teamNamespace
+      template:
+        apiVersion: v1
+        kind: Namespace
+        metadata:
+          name: ${"team-" + schema.spec.team}
+          labels:
+            cluster: ${platform.data.clusterName}
+    - id: quota
+      template:
+        apiVersion: v1
+        kind: ResourceQuota
+        metadata:
+          name: default
+          namespace: ${teamNamespace.metadata.name}
+        spec:
+          hard:
+            pods: ${platform.data.podsPerTeam}
+---
+apiVersion: kro.run/v1alpha1
+kind: Tenant
+metadata:
+  name: payments
+spec:
+  team: payments
+---
+# Cluster state: an existing ConfigMap, read by the externalRef.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: platform-config
+  namespace: kube-system
+data:
+  clusterName: prod-eu-1
+  podsPerTeam: "50"

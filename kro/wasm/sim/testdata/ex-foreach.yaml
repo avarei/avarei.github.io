@@ -1,0 +1,42 @@
+# forEach expands one resource into a collection: here, one ConfigMap per
+# region. Every iterator must appear in the name so each object is unique.
+apiVersion: kro.run/v1alpha1
+kind: ResourceGraphDefinition
+metadata:
+  name: regional-config
+spec:
+  schema:
+    apiVersion: v1alpha1
+    kind: RegionalConfig
+    spec:
+      regions: "[]string"
+      logLevel: string | default=info
+    status:
+      configMaps: ${configs.map(c, c.metadata.name)}
+  resources:
+    - id: configs
+      forEach:
+        - region: ${schema.spec.regions}
+      template:
+        apiVersion: v1
+        kind: ConfigMap
+        metadata:
+          name: ${schema.metadata.name + "-" + region}
+        data:
+          region: ${region}
+          logLevel: ${schema.spec.logLevel}
+    - id: summary
+      template:
+        apiVersion: v1
+        kind: ConfigMap
+        metadata:
+          name: ${schema.metadata.name + "-summary"}
+        data:
+          regions: ${configs.map(c, c.data.region).join(",")}
+---
+apiVersion: kro.run/v1alpha1
+kind: RegionalConfig
+metadata:
+  name: shop
+spec:
+  regions: [eu-west-1, us-east-1, ap-south-1]
