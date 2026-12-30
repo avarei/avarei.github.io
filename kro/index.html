@@ -99,7 +99,7 @@ main{
 
 /* ---------- code editor (textarea over highlighted pre) ---------- */
 .editor{position:relative;font:14px/1.6 var(--mono)}
-.editor pre,.editor textarea{
+.editor pre,.editor textarea,.editor .gutter{
   margin:0;padding:14px 16px;border:0;
   font:inherit;letter-spacing:0;tab-size:2;
   white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;
@@ -110,9 +110,23 @@ main{
   background:transparent;color:transparent;caret-color:var(--ink);
   min-height:120px;outline:none;
 }
+/* line numbers: .gutter repeats the text invisibly, so a wrapped line's
+   number box is exactly as tall as the line, and draws numbers to its left */
+.editor.numbered{
+  --gw:calc(var(--digits,1) * 1ch + 22px);
+  background:linear-gradient(to right,var(--panel-2) var(--gw),var(--line) var(--gw),var(--line) calc(var(--gw) + 1px),transparent calc(var(--gw) + 1px));
+}
+.editor.numbered pre,.editor.numbered textarea,.editor.numbered .gutter{padding-left:calc(var(--gw) + 12px)}
+.editor .gutter{position:absolute;inset:0;pointer-events:none;overflow:hidden;color:transparent;user-select:none}
+.gutter > div{position:relative}
+.gutter > div::before{
+  content:attr(data-n);position:absolute;left:calc(-12px - var(--gw));width:var(--gw);
+  padding-right:10px;text-align:right;color:var(--dim);
+}
+.gutter > div.cur::before{color:var(--muted)}
 .editor textarea::selection{background:color-mix(in srgb,var(--accent) 35%,transparent);color:transparent}
 #exprEditor textarea{min-height:110px;font-size:15px}
-#exprEditor pre{font-size:15px}
+#exprEditor pre,#exprEditor .gutter{font-size:15px}
 .t-str{color:var(--t-str)} .t-num{color:var(--t-num)} .t-kw{color:var(--t-kw)}
 .t-fn{color:var(--t-fn)} .t-op{color:var(--t-op)} .t-delim{color:var(--accent);font-weight:700}
 .t-text{color:var(--muted)} .t-com{color:var(--dim);font-style:italic}
@@ -308,7 +322,8 @@ footer a{color:var(--muted)}
       <h2 id="exprTitle">Expression</h2>
       <span class="hint">Raw CEL, a <code>${…}</code> field, or a string template like <code>app-${…}</code></span>
     </div>
-    <div class="editor" id="exprEditor">
+    <div class="editor numbered" id="exprEditor">
+      <div class="gutter" aria-hidden="true"></div>
       <pre aria-hidden="true"></pre>
       <textarea id="expr" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="CEL expression"></textarea>
     </div>
@@ -370,7 +385,8 @@ footer a{color:var(--muted)}
       <h2 id="docsTitle">Documents</h2>
       <span class="hint">An RGD and its instance, or a Graph. Any other document is an object already in the cluster.</span>
     </div>
-    <div class="editor" id="docsEditor">
+    <div class="editor numbered" id="docsEditor">
+      <div class="gutter" aria-hidden="true"></div>
       <pre aria-hidden="true"></pre>
       <textarea id="docs" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Kubernetes documents as YAML"></textarea>
     </div>
@@ -906,7 +922,35 @@ function hlJSON(v, ind = "") {
 /* ---------------- editor wiring ---------------- */
 const exprEl = $("#expr"), exprPre = $("#exprEditor pre"), varsEl = $("#vars"), ctxEl = $("#context");
 
+/* Line-number gutter for an overlay editor. paint() rebuilds it from the
+   text; the current line follows the caret. */
+function lineGutter(editor, ta) {
+  const g = editor.querySelector(".gutter");
+  let cur = -1;
+  function mark() {
+    const n = ta.value.slice(0, ta.selectionStart).split("\n").length - 1;
+    if (n === cur) return;
+    g.children[cur]?.classList.remove("cur");
+    g.children[n]?.classList.add("cur");
+    cur = n;
+  }
+  ta.addEventListener("scroll", () => (g.scrollTop = ta.scrollTop));
+  document.addEventListener("selectionchange", () => { if (document.activeElement === ta) mark(); });
+  ta.addEventListener("blur", () => { g.children[cur]?.classList.remove("cur"); cur = -1; });
+  return function paint() {
+    const lines = ta.value.split("\n");
+    editor.style.setProperty("--digits", String(lines.length).length);
+    // a zero-width space gives empty lines their height
+    g.innerHTML = lines.map((l, i) => `<div data-n="${i + 1}">${esc(l)}\u200b</div>`).join("");
+    cur = -1;
+    if (document.activeElement === ta) mark();
+    g.scrollTop = ta.scrollTop;
+  };
+}
+
+const paintExprGutter = lineGutter($("#exprEditor"), exprEl);
 function paintExpr() {
+  paintExprGutter();
   // trailing newline keeps the pre's height in step with the textarea
   exprPre.innerHTML = hlInput(exprEl.value) + "\n";
   exprPre.scrollTop = exprEl.scrollTop;
@@ -1230,7 +1274,9 @@ function hlYAML(src) {
   ).join("");
 }
 
+const paintDocsGutter = lineGutter($("#docsEditor"), docsEl);
 function paintDocs() {
+  paintDocsGutter();
   docsPre.innerHTML = hlYAML(docsEl.value) + "\n";
   docsPre.scrollTop = docsEl.scrollTop;
 }
