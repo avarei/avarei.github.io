@@ -4,6 +4,11 @@
   "postUpdateOptions": ["gomodTidy"],
   "packageRules": [
     {
+      "description": "Merge non-major updates once CI passes; majors still wait for review.",
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "automerge": true
+    },
+    {
       "description": "kro playground: kro decides the cel-go and Kubernetes versions, so the playground evaluates exactly like the kro release. Only kro itself is bumped; its dependencies follow via go mod tidy.",
       "matchFileNames": ["kro/wasm/go.mod"],
       "matchManagers": ["gomod"],
