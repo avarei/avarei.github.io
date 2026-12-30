@@ -8,12 +8,13 @@
 //
 // JS API (installed on globalThis):
 //
-//	kroEval(input: string, varsJSON: string, context: string) -> string (JSON)
+//	kroEval(input: string, varsYAML: string, context: string) -> string (JSON)
 //	kroFunctions() -> string (JSON)
 //	kroVersion() -> string
 package main
 
 import (
+	"bytes"
 	_ "embed"
 	"encoding/base64"
 	"encoding/json"
@@ -29,6 +30,7 @@ import (
 	"github.com/google/cel-go/cel"
 	"github.com/google/cel-go/common/types"
 	"github.com/google/cel-go/common/types/ref"
+	"sigs.k8s.io/yaml"
 
 	krocel "github.com/kubernetes-sigs/kro/pkg/cel"
 	"github.com/kubernetes-sigs/kro/pkg/cel/conversion"
@@ -65,6 +67,8 @@ type result struct {
 	DurationUS  int64  `json:"durationUs"`
 
 	Warnings []string `json:"warnings,omitempty"`
+	// Vars lists the declared variable names, for the variables panel.
+	Vars []string `json:"vars"`
 }
 
 func main() {
@@ -73,7 +77,7 @@ func main() {
 
 	js.Global().Set("kroEval", js.FuncOf(func(_ js.Value, args []js.Value) any {
 		if len(args) < 2 {
-			return toJSON(result{Stage: "input", Error: "kroEval(input, varsJSON, context) needs at least 2 arguments"})
+			return toJSON(result{Stage: "input", Error: "kroEval(input, varsYAML, context) needs at least 2 arguments"})
 		}
 		ctx := ""
 		if len(args) > 2 {
@@ -101,29 +105,41 @@ func toJSON(v any) string {
 	return string(b)
 }
 
-func evaluate(input, varsJSON, context string) (res result) {
+func evaluate(input, varsYAML, context string) (res result) {
 	defer func() {
 		if r := recover(); r != nil {
 			res = result{Stage: "eval", Error: fmt.Sprintf("panic: %v", r)}
 		}
 	}()
 
-	// 1. Variables: every top-level key becomes a dyn variable, the way kro
-	// declares resource ids it has no schema for.
+	// 1. Variables: a YAML (or JSON) mapping; every top-level key becomes a
+	// dyn variable, the way kro declares resource ids it has no schema for.
+	// sigs.k8s.io/yaml is what Kubernetes tooling uses to read manifests, so
+	// numbers, booleans and strings decode as they would from a kubectl apply.
 	vars := map[string]any{}
-	if strings.TrimSpace(varsJSON) != "" {
-		dec := json.NewDecoder(strings.NewReader(varsJSON))
+	if strings.TrimSpace(varsYAML) != "" {
+		js, err := yaml.YAMLToJSON([]byte(varsYAML))
+		if err != nil {
+			msg := "variables are not valid YAML: " + strings.TrimPrefix(err.Error(), "error converting YAML to JSON: ")
+			if strings.Contains(varsYAML, "\t") {
+				msg += " (YAML does not allow tabs for indentation)"
+			}
+			return result{Stage: "vars", Error: msg}
+		}
+		dec := json.NewDecoder(bytes.NewReader(js))
 		dec.UseNumber()
 		var raw any
 		if err := dec.Decode(&raw); err != nil {
-			return result{Stage: "vars", Error: "variables are not valid JSON: " + err.Error()}
+			return result{Stage: "vars", Error: "variables: " + err.Error()}
 		}
-		m, ok := raw.(map[string]any)
-		if !ok {
-			return result{Stage: "vars", Error: "variables must be a JSON object whose keys are variable names (e.g. {\"schema\": {...}})"}
-		}
-		for k, v := range m {
-			vars[k] = normalizeNumbers(v)
+		if raw != nil {
+			m, ok := raw.(map[string]any)
+			if !ok {
+				return result{Stage: "vars", Error: "variables must be a mapping whose keys are variable names, e.g.\nschema:\n  spec:\n    replicas: 3"}
+			}
+			for k, v := range m {
+				vars[k] = normalizeNumbers(v)
+			}
 		}
 	}
 	names := make([]string, 0, len(vars))
@@ -134,6 +150,7 @@ func evaluate(input, varsJSON, context string) (res result) {
 		names = append(names, k)
 	}
 	sort.Strings(names)
+	res.Vars = names
 
 	// 2. Input: a kro field value. ${expr} alone is a standalone expression,
 	// text with ${...} parts is a string template, anything else is raw CEL.

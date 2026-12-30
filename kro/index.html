@@ -268,12 +268,11 @@ footer a{color:var(--muted)}
   <section class="panel vars" id="varsPanel" aria-labelledby="varsTitle">
     <div class="panel-head">
       <h2 id="varsTitle">Variables</h2>
-      <span class="hint">JSON object: each key is a variable (<code>schema</code>, resource ids…)</span>
+      <span class="hint">YAML: each top-level key is a variable (<code>schema</code>, resource ids…)</span>
       <div class="spacer"></div>
       <span class="vars-status good" id="varsStatus"></span>
-      <button id="fmt" title="Pretty-print the JSON">Format</button>
     </div>
-    <textarea id="vars" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Variables as JSON"></textarea>
+    <textarea id="vars" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Variables as YAML"></textarea>
   </section>
   </div>
 
@@ -305,48 +304,93 @@ const $ = (s) => document.querySelector(s);
 const STORE = "kroPlayground.v1";
 
 /* ---------------- defaults & examples ---------------- */
-const DEFAULT_VARS = {
-  schema: {
-    apiVersion: "kro.run/v1alpha1",
-    kind: "WebApp",
-    metadata: {
-      name: "shop",
-      namespace: "default",
-      uid: "5f0c4e2a-8d1b-4c3e-9a7f-2b6d1e0c9f31",
-      labels: { team: "payments" }
-    },
-    spec: {
-      image: "nginx:1.27",
-      replicas: 3,
-      port: 8080,
-      memory: "512Mi",
-      version: "1.4.2",
-      env: { LOG_LEVEL: "info", REGION: "eu-west-1" },
-      ingress: { enabled: true, host: "shop.example.com" },
-      autoscaling: { enabled: false },
-      scaling: { minReplicas: 2, maxReplicas: 10 },
-      policy: "Retain",
-      data: "hello world",
-      config: "{\"enabled\":true,\"featureFlags\":{\"beta\":true}}"
-    },
-    status: {
-      conditions: [
-        { type: "ResourcesReady", status: "True", reason: "AllResourcesReady", message: "" }
-      ]
-    }
-  },
-  deployment: {
-    metadata: { name: "shop" },
-    spec: { replicas: 3 },
-    status: {
-      availableReplicas: 2,
-      readyReplicas: 2,
-      conditions: [
-        { type: "Available", status: "False", reason: "MinimumReplicasUnavailable", message: "Deployment does not have minimum availability." }
-      ]
-    }
+const DEFAULT_VARS = `# The instance of your ResourceGraphDefinition
+schema:
+  apiVersion: kro.run/v1alpha1
+  kind: WebApp
+  metadata:
+    name: shop
+    namespace: default
+    uid: 5f0c4e2a-8d1b-4c3e-9a7f-2b6d1e0c9f31
+    labels:
+      team: payments
+  spec:
+    image: nginx:1.27
+    replicas: 3
+    port: 8080
+    memory: 512Mi
+    version: "1.4.2"
+    env:
+      LOG_LEVEL: info
+      REGION: eu-west-1
+    ingress:
+      enabled: true
+      host: shop.example.com
+    autoscaling:
+      enabled: false
+    scaling:
+      minReplicas: 2
+      maxReplicas: 10
+    policy: Retain
+    data: hello world
+    config: '{"enabled":true,"featureFlags":{"beta":true}}'
+  status:
+    conditions:
+      - type: ResourcesReady
+        status: "True"
+        reason: AllResourcesReady
+        message: ""
+
+# Other resources of the graph, by id, as observed in the cluster
+deployment:
+  metadata:
+    name: shop
+  spec:
+    replicas: 3
+  status:
+    availableReplicas: 2
+    readyReplicas: 2
+    conditions:
+      - type: Available
+        status: "False"
+        reason: MinimumReplicasUnavailable
+        message: Deployment does not have minimum availability.
+`;
+
+/* Minimal YAML writer, to carry saved states and links from the JSON days over. */
+function toYAML(v, ind = "") {
+  const scalar = (x) => {
+    if (x === null) return "null";
+    if (typeof x !== "string") return String(x);
+    const plain = /^[A-Za-z_\/][\w .:\/@+()-]*$/.test(x) && !/[ :]$/.test(x) && !/: | #/.test(x) &&
+      !/^(true|false|yes|no|on|off|y|n|null|~)$/i.test(x);
+    return plain ? x : JSON.stringify(x);
+  };
+  // YAML 1.1, as kubectl reads it: on/off/yes/no/y/n are booleans, also as keys
+  const key = (k) => (/^[A-Za-z_][\w.\/-]*$/.test(k) && !/^(true|false|yes|no|on|off|y|n|null)$/i.test(k) ? k : JSON.stringify(k));
+  const isObj = (x) => x && typeof x === "object";
+  const empty = (x) => (Array.isArray(x) ? !x.length : !Object.keys(x).length);
+  if (Array.isArray(v)) {
+    return v.map((e) => {
+      if (isObj(e) && !empty(e)) return ind + "- " + toYAML(e, ind + "  ").slice(ind.length + 2);
+      return ind + "- " + (isObj(e) ? (Array.isArray(e) ? "[]" : "{}") : scalar(e));
+    }).join("\n");
   }
-};
+  return Object.keys(v).map((k) => {
+    const e = v[k];
+    if (isObj(e) && !empty(e)) return ind + key(k) + ":\n" + toYAML(e, ind + "  ");
+    return ind + key(k) + ": " + (isObj(e) ? (Array.isArray(e) ? "[]" : "{}") : scalar(e));
+  }).join("\n");
+}
+
+function migrateVars(text) {
+  if (!/^\s*\{/.test(text)) return text;
+  try {
+    const v = JSON.parse(text);
+    if (v && typeof v === "object" && !Array.isArray(v)) return toYAML(v) + "\n";
+  } catch (_) {}
+  return text;
+}
 
 const EXAMPLES = [
   ["Stable name suffix", "${schema.metadata.name}-${random.seededString(6, schema.metadata.uid)}", "field"],
@@ -554,6 +598,7 @@ function setStatus(kind, text) {
 const STAGE = { input: "template error", vars: "variables error", compile: "compile error", eval: "evaluation error", convert: "conversion error" };
 
 function render(r, job) {
+  showVars(r);
   const meta = [];
   if (r.kind) meta.push(`<span class="chip">${esc({ expression: "raw CEL", standalone: "${…} field", template: "string template" }[r.kind] || r.kind)}</span>`);
   if (r.checkedType) meta.push(`<span class="chip">checked <b>${esc(r.checkedType)}</b></span>`);
@@ -585,32 +630,23 @@ function hintFor(r, job) {
     return `<div class="out-hint">The field <code>${esc(key[1])}</code> is not in the variables. Use <code>has(a.b)</code>, <code>a.?b.orValue(…)</code>, or add it on the right.</div>`;
   const undecl = e.match(/undeclared reference to '([^']+)'/);
   if (undecl && /^[A-Za-z_]\w*$/.test(undecl[1]))
-    return `<div class="out-hint">Add a <code>"${esc(undecl[1])}"</code> key to the variables to declare it.</div>`;
+    return `<div class="out-hint">Add a top-level <code>${esc(undecl[1])}:</code> key to the variables to declare it.</div>`;
   return "";
 }
 
 const fmtTime = (us) => (us < 1000 ? `${us} µs` : `${(us / 1000).toFixed(1)} ms`);
 
 /* ---------------- variables ---------------- */
-function checkVars() {
+function showVars(r) {
   const s = $("#varsStatus");
-  try {
-    const v = JSON.parse(varsEl.value || "{}");
-    if (!v || typeof v !== "object" || Array.isArray(v)) throw new Error("must be a JSON object");
-    s.className = "vars-status good";
-    s.textContent = Object.keys(v).join(", ") || "no variables";
-    return true;
-  } catch (e) {
+  if (r.stage === "vars") {
     s.className = "vars-status bad";
-    s.textContent = e.message.replace(/^JSON\.parse: /, "");
-    return false;
+    s.textContent = r.error.split("\n")[0];
+  } else if (r.vars) {
+    s.className = "vars-status good";
+    s.textContent = r.vars.join(", ") || "no variables";
   }
 }
-$("#fmt").onclick = () => {
-  if (!checkVars()) return;
-  varsEl.value = JSON.stringify(JSON.parse(varsEl.value || "{}"), null, 2);
-  run();
-};
 
 /* ---------------- function reference ---------------- */
 let allFunctions = null, tab = "kro";
@@ -725,7 +761,7 @@ function load() {
   }
   if (!s) { try { s = JSON.parse(localStorage.getItem(STORE)); } catch (_) {} }
   exprEl.value = s && typeof s.e === "string" ? s.e : EXAMPLES[0][1];
-  varsEl.value = s && typeof s.v === "string" ? s.v : JSON.stringify(DEFAULT_VARS, null, 2);
+  varsEl.value = s && typeof s.v === "string" ? migrateVars(s.v) : DEFAULT_VARS;
   ctxEl.value = (s && s.c) || "field";
   if (!ctxEl.value) ctxEl.value = "field";
 }
@@ -746,10 +782,9 @@ function toast(msg) {
 /* ---------------- go ---------------- */
 load();
 paintExpr();
-checkVars();
 renderRef();
 exprEl.addEventListener("input", () => { paintExpr(); if ($("#live").checked) run(); });
-varsEl.addEventListener("input", () => { if (checkVars() && $("#live").checked) run(); });
+varsEl.addEventListener("input", () => { if ($("#live").checked) run(); });
 ctxEl.addEventListener("change", () => run(true));
 $("#run").onclick = () => run(true);
 startWorker();

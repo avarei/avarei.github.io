@@ -5,6 +5,7 @@ go 1.27.0
 require (
 	github.com/google/cel-go v0.31.0
 	github.com/kubernetes-sigs/kro v0.10.0
+	sigs.k8s.io/yaml v1.6.0
 )
 
 require (
