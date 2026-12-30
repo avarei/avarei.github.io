@@ -50,7 +50,7 @@ jobs:
           mkdir -p _site/callo
           cp -r callo/dist/. _site/callo/
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
