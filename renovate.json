@@ -9,6 +9,11 @@
       "automerge": true
     },
     {
+      "description": "Vite and its plugins share peer-dependency ranges, so they have to be updated together.",
+      "matchPackageNames": ["vite", "@vitejs/plugin-react", "vite-plugin-pwa"],
+      "groupName": "vite"
+    },
+    {
       "description": "kro playground: kro decides the cel-go and Kubernetes versions, so the playground evaluates exactly like the kro release. Only kro itself is bumped; its dependencies follow via go mod tidy.",
       "matchFileNames": ["kro/wasm/go.mod"],
       "matchManagers": ["gomod"],
