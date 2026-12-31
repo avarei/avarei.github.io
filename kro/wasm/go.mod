@@ -4,7 +4,7 @@ go 1.27.0
 
 require (
 	github.com/google/cel-go v0.31.0
-	github.com/kubernetes-sigs/kro v0.10.0
+	github.com/kubernetes-sigs/kro v0.11.0
 	k8s.io/apiextensions-apiserver v0.36.6
 	k8s.io/apimachinery v0.36.6
 	k8s.io/kube-openapi v0.0.0-20260821135717-be32def86098
